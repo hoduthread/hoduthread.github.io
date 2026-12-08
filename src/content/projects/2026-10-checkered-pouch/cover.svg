@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <rect width="800" height="600" fill="#F4EBE2" />
+  <rect x="64" y="64" width="672" height="472" rx="28" fill="#FFFDF9" fill-opacity="0.78" stroke="#DFC8BB" stroke-width="2" stroke-dasharray="8 8" />
+  <!-- Checkered pouch with unraveling yarn line -->
+  <rect x="275" y="210" width="250" height="190" rx="18" fill="#E8D8C8" stroke="#9D6A54" stroke-width="4" />
+  <g fill="#B85D43" fill-opacity="0.32">
+    <rect x="295" y="235" width="42" height="42" rx="4" />
+    <rect x="379" y="235" width="42" height="42" rx="4" />
+    <rect x="463" y="235" width="42" height="42" rx="4" />
+    <rect x="337" y="277" width="42" height="42" rx="4" />
+    <rect x="421" y="277" width="42" height="42" rx="4" />
+    <rect x="295" y="319" width="42" height="42" rx="4" />
+    <rect x="379" y="319" width="42" height="42" rx="4" />
+    <rect x="463" y="319" width="42" height="42" rx="4" />
+  </g>
+  <!-- Unraveling wavy yarn -->
+  <path d="M525 225 C565 215 570 265 605 255 C640 245 645 295 675 280" fill="none" stroke="#B85D43" stroke-width="4" stroke-linecap="round" />
+  <text x="400" y="485" text-anchor="middle" font-family="Georgia, serif" font-size="22" fill="#B85D43">Frogged · Checkered Crochet Pouch</text>
+</svg>

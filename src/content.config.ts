@@ -1,0 +1,50 @@
+import { defineCollection, z } from 'astro:content';
+import { glob } from 'astro/loaders';
+
+const projects = defineCollection({
+  loader: glob({ pattern: '**/[^_]*.{md,mdx}', base: './src/content/projects' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      summary: z.string(),
+      status: z.enum(['wip', 'completed', 'frogged', 'paused']),
+      progress: z.number().min(0).max(100).default(0),
+      currentStep: z.string().optional(),
+      craft: z.enum(['대바늘', '코바늘', '혼합']),
+      category: z.enum(['의류', '소품', '가방', '인형', '기타']),
+      pattern: z.string().default('자유 뜨기 / 창작'),
+      patternDesigner: z.string().optional(),
+      needle: z.string(),
+      gauge: z.string().optional(),
+      yarnRef: z.string().optional(),
+      yarnDetail: z.string(),
+      yarnAmountBalls: z.number().min(0).default(0),
+      difficulty: z.number().int().min(1).max(5).default(2),
+      startedAt: z.coerce.date(),
+      finishedAt: z.coerce.date().optional(),
+      skills: z.array(z.string()).default([]),
+      cover: image().optional(),
+      coverAlt: z.string().optional(),
+      featured: z.boolean().default(false),
+    }),
+});
+
+const yarns = defineCollection({
+  loader: glob({ pattern: '**/[^_]*.{md,mdx}', base: './src/content/yarns' }),
+  schema: z.object({
+    name: z.string(),
+    brand: z.string(),
+    fiber: z.string(),
+    weight: z.string(),
+    recommendedNeedle: z.string(),
+    softness: z.number().int().min(1).max(5),
+    pilling: z.number().int().min(1).max(5),
+    repurchase: z.boolean().default(true),
+    colorways: z.array(z.string()).default([]),
+    swatchColor: z.string().default('#D9CBB8'),
+    summary: z.string(),
+    addedAt: z.coerce.date(),
+  }),
+});
+
+export const collections = { projects, yarns };

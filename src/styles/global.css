@@ -1,0 +1,110 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  --color-linen: #faf6f0;
+  --color-paper: #fffdf9;
+  --color-oat: #f1eae0;
+  --color-oat-dark: #e6ddd0;
+  --color-stitch: #ddd0bc;
+
+  --color-ink: #2e2723;
+  --color-ink-muted: #6e6158;
+  --color-ink-subtle: #928479;
+
+  --color-terracotta: #b85d43;
+  --color-terracotta-soft: #f4e4de;
+  --color-sage: #5e7561;
+  --color-sage-soft: #e5ece6;
+  --color-ochre: #bd8228;
+  --color-ochre-soft: #f6ecd8;
+  --color-slate-yarn: #7a726c;
+  --color-slate-soft: #ece9e6;
+
+  --font-serif: "Gowun Batang", "Noto Serif KR", Georgia, serif;
+  --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-linen);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--color-linen);
+    background-image:
+      radial-gradient(rgba(184, 93, 67, 0.035) 1px, transparent 0),
+      radial-gradient(rgba(110, 97, 88, 0.025) 1px, transparent 0);
+    background-size: 28px 28px;
+    background-position: 0 0, 14px 14px;
+  }
+
+  h1, h2, h3, .font-editorial {
+    font-family: var(--font-serif);
+    letter-spacing: -0.02em;
+  }
+}
+
+/* 종이 다이어리·스티치 디테일 */
+.stitch-divider {
+  border: 0;
+  border-top: 1.5px dashed var(--color-stitch);
+}
+
+.paper-card {
+  background-color: var(--color-paper);
+  border: 1px solid var(--color-stitch);
+  box-shadow: 0 1px 2px rgba(46, 39, 35, 0.04);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 마크다운 본문 (뜨개 매거진 스타일) */
+.prose-knitting {
+  --tw-prose-body: var(--color-ink);
+  --tw-prose-headings: var(--color-ink);
+  --tw-prose-lead: var(--color-ink-muted);
+  --tw-prose-links: var(--color-terracotta);
+  --tw-prose-bold: var(--color-ink);
+  --tw-prose-counters: var(--color-ink-muted);
+  --tw-prose-bullets: var(--color-terracotta);
+  --tw-prose-hr: var(--color-stitch);
+  --tw-prose-quotes: var(--color-ink-muted);
+  --tw-prose-quote-borders: var(--color-terracotta);
+  --tw-prose-captions: var(--color-ink-muted);
+  --tw-prose-code: var(--color-terracotta);
+  --tw-prose-pre-bg: var(--color-oat);
+  --tw-prose-th-borders: var(--color-stitch);
+  --tw-prose-td-borders: var(--color-oat-dark);
+}
+
+.prose-knitting h2,
+.prose-knitting h3 {
+  font-family: var(--font-serif);
+  margin-top: 2rem;
+}
+
+.prose-knitting img {
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-stitch);
+  cursor: zoom-in;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.prose-knitting img:hover {
+  box-shadow: 0 6px 20px rgba(46, 39, 35, 0.08);
+}
+
+.prose-knitting blockquote {
+  background-color: var(--color-oat);
+  border-radius: 0 0.5rem 0.5rem 0;
+  padding: 0.75rem 1.1rem;
+  font-style: normal;
+}

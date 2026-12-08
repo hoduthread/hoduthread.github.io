@@ -1,0 +1,129 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SpecCard from '../../components/SpecCard.astro';
+import { normalizeSlug, sortProjects } from '../../utils/knitting';
+
+export async function getStaticPaths() {
+  const projects = sortProjects(await getCollection('projects'));
+  const yarns = await getCollection('yarns');
+  const yarnsMap = new Map(yarns.map((y) => [normalizeSlug(y.id), y]));
+
+  return projects.map((project, index) => ({
+    params: { slug: normalizeSlug(project.id) },
+    props: {
+      project,
+      prevProject: projects[index + 1] ?? null,
+      nextProject: projects[index - 1] ?? null,
+      linkedYarn: project.data.yarnRef ? yarnsMap.get(project.data.yarnRef) : undefined,
+    },
+  }));
+}
+
+const { project, prevProject, nextProject, linkedYarn } = Astro.props;
+const { Content } = await render(project);
+const { data } = project;
+---
+
+<BaseLayout title={data.title} description={data.summary}>
+  <article class="mx-auto max-w-3xl">
+    <!-- Breadcrumb -->
+    <nav aria-label="경로" class="mb-6 text-xs text-ink-subtle">
+      <a href="/projects" class="hover:text-terracotta">← 작품 로그 목록으로</a>
+    </nav>
+
+    <!-- Title Header -->
+    <header>
+      <div class="text-xs font-medium text-terracotta">
+        {data.craft} · {data.category}
+      </div>
+      <h1 class="mt-2 font-editorial text-3xl font-bold leading-snug text-ink sm:text-4xl">
+        {data.title}
+      </h1>
+      <p class="mt-3 text-base leading-relaxed text-ink-muted">
+        {data.summary}
+      </p>
+    </header>
+
+    <!-- Cover Image -->
+    {
+      data.cover && (
+        <figure class="mt-7 overflow-hidden rounded-2xl border border-stitch bg-oat">
+          <Image
+            src={data.cover}
+            alt={data.coverAlt ?? data.title}
+            width={1100}
+            height={780}
+            data-lightbox
+            class="w-full cursor-zoom-in object-cover"
+          />
+          {data.coverAlt && (
+            <figcaption class="border-t border-stitch/70 bg-paper px-4 py-2.5 text-center text-xs text-ink-muted">
+              {data.coverAlt} (클릭하면 크게 볼 수 있습니다)
+            </figcaption>
+          )}
+        </figure>
+      )
+    }
+
+    <!-- Knitting Spec Card -->
+    <div class="mt-7">
+      <SpecCard project={project} linkedYarn={linkedYarn} />
+    </div>
+
+    <!-- Skills / Technique Tags -->
+    {
+      data.skills.length > 0 && (
+        <section class="mt-5 flex flex-wrap items-center gap-2">
+          <span class="text-xs font-medium text-ink-subtle">사용한 기법:</span>
+          {data.skills.map((skill) => (
+            <span class="rounded-full border border-sage/30 bg-sage-soft px-3 py-1 text-xs font-medium text-sage">
+              # {skill}
+            </span>
+          ))}
+        </section>
+      )
+    }
+
+    <hr class="stitch-divider my-9" />
+
+    <!-- Markdown Body -->
+    <div class="prose prose-knitting max-w-none leading-relaxed">
+      <Content />
+    </div>
+
+    <!-- Prev / Next Navigation -->
+    <hr class="stitch-divider my-12" />
+    <nav class="grid gap-4 sm:grid-cols-2" aria-label="이전/다음 작품">
+      {
+        prevProject ? (
+          <a
+            href={`/projects/${normalizeSlug(prevProject.id)}`}
+            class="paper-card group rounded-2xl p-4 transition-colors hover:border-terracotta/50"
+          >
+            <div class="text-[11px] text-ink-subtle">← 이전 기록</div>
+            <div class="mt-1 font-editorial text-sm font-bold text-ink group-hover:text-terracotta">
+              {prevProject.data.title}
+            </div>
+          </a>
+        ) : (
+          <div />
+        )
+      }
+      {
+        nextProject && (
+          <a
+            href={`/projects/${normalizeSlug(nextProject.id)}`}
+            class="paper-card group rounded-2xl p-4 text-right transition-colors hover:border-terracotta/50"
+          >
+            <div class="text-[11px] text-ink-subtle">다음 기록 →</div>
+            <div class="mt-1 font-editorial text-sm font-bold text-ink group-hover:text-terracotta">
+              {nextProject.data.title}
+            </div>
+          </a>
+        )
+      }
+    </nav>
+  </article>
+</BaseLayout>

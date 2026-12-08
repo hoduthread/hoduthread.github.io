@@ -1,0 +1,163 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { sortProjects, STATUS_META } from '../../utils/knitting';
+
+const projects = sortProjects(await getCollection('projects'));
+
+const statusFilters = [
+  { value: 'all', label: '전체' },
+  { value: 'wip', label: STATUS_META.wip.label },
+  { value: 'completed', label: STATUS_META.completed.label },
+  { value: 'frogged', label: STATUS_META.frogged.label },
+  { value: 'paused', label: STATUS_META.paused.label },
+];
+
+const craftFilters = ['전체', '대바늘', '코바늘', '혼합'];
+---
+
+<BaseLayout title="작품 로그" description="진행 중(WIP), 완성, 푸르시오까지 모든 뜨개 작품 기록">
+  <header class="mb-8">
+    <p class="text-xs font-semibold uppercase tracking-widest text-terracotta">Project Log</p>
+    <h1 class="mt-1 font-editorial text-3xl font-bold text-ink">작품 로그</h1>
+    <p class="mt-2 text-sm text-ink-muted">
+      완성작뿐만 아니라 지금 뜨고 있는 작품과 아쉬웠던 푸르시오 기록까지 모두 남깁니다.
+    </p>
+  </header>
+
+  <!-- Filter Bar -->
+  <section class="paper-card mb-8 rounded-2xl p-4 sm:p-5">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <!-- Status Filter -->
+      <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="상태 필터">
+        {
+          statusFilters.map((f, idx) => (
+            <button
+              type="button"
+              data-filter-status={f.value}
+              class:list={[
+                'filter-status-btn rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors',
+                idx === 0
+                  ? 'bg-terracotta text-paper'
+                  : 'bg-oat/80 text-ink-muted hover:bg-oat-dark hover:text-ink',
+              ]}
+            >
+              {f.label}
+            </button>
+          ))
+        }
+      </div>
+
+      <!-- Craft Filter -->
+      <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="기법 종류 필터">
+        {
+          craftFilters.map((craft, idx) => (
+            <button
+              type="button"
+              data-filter-craft={craft === '전체' ? 'all' : craft}
+              class:list={[
+                'filter-craft-btn rounded-full border px-3 py-1 text-xs font-medium transition-colors',
+                idx === 0
+                  ? 'border-ink bg-ink text-paper'
+                  : 'border-stitch bg-paper text-ink-muted hover:border-ink/40 hover:text-ink',
+              ]}
+            >
+              {craft}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="mt-3 flex items-center justify-between border-t border-dashed border-stitch pt-3 text-xs text-ink-subtle">
+      <span>
+        표시 중인 작품 <strong id="visible-count" class="text-ink tabular-nums">{projects.length}</strong>개
+      </span>
+      <button
+        id="reset-filters"
+        type="button"
+        class="hidden text-terracotta hover:underline"
+      >
+        필터 초기화
+      </button>
+    </div>
+  </section>
+
+  <!-- Grid -->
+  <div id="projects-grid" class="grid gap-6 sm:grid-cols-2">
+    {projects.map((project) => <ProjectCard project={project} />)}
+  </div>
+
+  <!-- Empty State -->
+  <div
+    id="projects-empty"
+    class="paper-card hidden rounded-2xl p-10 text-center text-sm text-ink-muted"
+  >
+    선택한 조건에 해당하는 작품 기록이 아직 없습니다.
+  </div>
+
+  <script>
+    const statusButtons = document.querySelectorAll<HTMLButtonElement>('.filter-status-btn');
+    const craftButtons = document.querySelectorAll<HTMLButtonElement>('.filter-craft-btn');
+    const cards = document.querySelectorAll<HTMLElement>('[data-project-card]');
+    const visibleCountEl = document.getElementById('visible-count');
+    const emptyEl = document.getElementById('projects-empty');
+    const resetBtn = document.getElementById('reset-filters');
+
+    const urlParams = new URLSearchParams(window.location.search);
+    let activeStatus = urlParams.get('status') || 'all';
+    let activeCraft = urlParams.get('craft') || 'all';
+
+    function updateUI() {
+      statusButtons.forEach((btn) => {
+        const active = btn.dataset.filterStatus === activeStatus;
+        btn.className = active
+          ? 'filter-status-btn rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors bg-terracotta text-paper'
+          : 'filter-status-btn rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors bg-oat/80 text-ink-muted hover:bg-oat-dark hover:text-ink';
+      });
+
+      craftButtons.forEach((btn) => {
+        const active = btn.dataset.filterCraft === activeCraft;
+        btn.className = active
+          ? 'filter-craft-btn rounded-full border px-3 py-1 text-xs font-medium transition-colors border-ink bg-ink text-paper'
+          : 'filter-craft-btn rounded-full border px-3 py-1 text-xs font-medium transition-colors border-stitch bg-paper text-ink-muted hover:border-ink/40 hover:text-ink';
+      });
+
+      let visibleCount = 0;
+      cards.forEach((card) => {
+        const matchStatus = activeStatus === 'all' || card.dataset.status === activeStatus;
+        const matchCraft = activeCraft === 'all' || card.dataset.craft === activeCraft;
+        const show = matchStatus && matchCraft;
+        card.classList.toggle('hidden', !show);
+        if (show) visibleCount++;
+      });
+
+      if (visibleCountEl) visibleCountEl.textContent = String(visibleCount);
+      emptyEl?.classList.toggle('hidden', visibleCount > 0);
+      resetBtn?.classList.toggle('hidden', activeStatus === 'all' && activeCraft === 'all');
+    }
+
+    statusButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeStatus = btn.dataset.filterStatus || 'all';
+        updateUI();
+      });
+    });
+
+    craftButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCraft = btn.dataset.filterCraft || 'all';
+        updateUI();
+      });
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      activeStatus = 'all';
+      activeCraft = 'all';
+      updateUI();
+    });
+
+    updateUI();
+  </script>
+</BaseLayout>

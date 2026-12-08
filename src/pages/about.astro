@@ -1,0 +1,105 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+import {
+  computeGrowthStats,
+  formatDate,
+  getKnittingDays,
+  normalizeSlug,
+  sortProjects,
+  STATUS_META,
+} from '../utils/knitting';
+
+const projects = sortProjects(await getCollection('projects'));
+const yarns = await getCollection('yarns');
+const stats = computeGrowthStats(projects, yarns);
+const knittingDays = getKnittingDays(SITE.knittingStartDate);
+---
+
+<BaseLayout title="소개" description="호두의 뜨개 스레드 블로그 소개 및 성장 타임라인">
+  <div class="mx-auto max-w-3xl">
+    <header class="mb-8">
+      <p class="text-xs font-semibold uppercase tracking-widest text-terracotta">About</p>
+      <h1 class="mt-1 font-editorial text-3xl font-bold text-ink">{SITE.title}에 대하여</h1>
+    </header>
+
+    <section class="paper-card rounded-3xl p-7 sm:p-9">
+      <p class="font-editorial text-lg leading-relaxed text-ink">
+        “잘 뜬 결과물보다, 코가 빠지고 풀어가며 손에 익힌 시간들이 더 오래 남습니다.”
+      </p>
+      <div class="mt-5 space-y-3 text-sm leading-relaxed text-ink-muted">
+        <p>
+          <strong>{SITE.title} ({SITE.englishTitle})</strong>는 {SITE.knittingStartDate.replaceAll('-', '년 ').replace(/ (\d+)$/, '월 $1일')}에
+          처음 바늘을 잡은 이후(현재 <strong class="text-terracotta tabular-nums">D+{knittingDays}</strong>),
+          한 코 한 단 실력이 자라는 과정을 기록하는 <strong>{SITE.author}</strong>의 개인 뜨개 로그입니다.
+        </p>
+        <p>
+          완성한 작품의 실·바늘·게이지 스펙을 남겨 다음 작업의 참고서로 쓰고,
+          중간에 풀었던 <em>푸르시오</em> 경험과 실·도구 후기도 아끼지 않고 기록합니다.
+        </p>
+      </div>
+
+      <hr class="stitch-divider my-6" />
+
+      <div class="grid grid-cols-3 gap-3 text-center text-xs">
+        <div class="rounded-xl bg-oat/70 p-3">
+          <div class="text-ink-subtle">총 작품 기록</div>
+          <div class="mt-1 font-editorial text-xl font-bold text-ink tabular-nums">
+            {stats.totalProjects}
+          </div>
+        </div>
+        <div class="rounded-xl bg-oat/70 p-3">
+          <div class="text-ink-subtle">기록한 실</div>
+          <div class="mt-1 font-editorial text-xl font-bold text-sage tabular-nums">
+            {stats.yarnsCount}
+          </div>
+        </div>
+        <div class="rounded-xl bg-oat/70 p-3">
+          <div class="text-ink-subtle">누적 사용 실</div>
+          <div class="mt-1 font-editorial text-xl font-bold text-terracotta tabular-nums">
+            {stats.totalBalls}볼
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Growth Timeline -->
+    <section class="mt-12">
+      <h2 class="font-editorial text-2xl font-bold text-ink">성장 타임라인</h2>
+      <p class="mt-1 text-xs text-ink-muted">지금까지 기록한 뜨개 작품을 시간순으로 모았습니다.</p>
+
+      <ol class="relative mt-6 space-y-5 border-l-2 border-dashed border-stitch pl-6">
+        {
+          projects.map((project) => (
+            <li class="relative">
+              <span
+                class="absolute -left-[31px] top-1.5 h-3 w-3 rounded-full border-2 border-linen bg-terracotta"
+                aria-hidden="true"
+              />
+              <a
+                href={`/projects/${normalizeSlug(project.id)}`}
+                class="paper-card group block rounded-2xl p-4 transition-colors hover:border-terracotta/50"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span class="font-medium text-ink-subtle tabular-nums">
+                    {formatDate(project.data.finishedAt ?? project.data.startedAt)}
+                  </span>
+                  <span class="rounded-full bg-oat px-2.5 py-0.5 text-[11px] text-ink-muted">
+                    {STATUS_META[project.data.status].label}
+                  </span>
+                </div>
+                <div class="mt-1.5 font-editorial text-base font-bold text-ink group-hover:text-terracotta">
+                  {project.data.title}
+                </div>
+                <div class="mt-0.5 text-xs text-ink-muted">
+                  {project.data.craft} · {project.data.yarnDetail}
+                </div>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+  </div>
+</BaseLayout>

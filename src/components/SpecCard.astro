@@ -1,0 +1,123 @@
+---
+import StatusBadge from './StatusBadge.astro';
+import {
+  formatPeriod,
+  renderStars,
+  STATUS_META,
+  type ProjectEntry,
+  type YarnEntry,
+} from '../utils/knitting';
+
+interface Props {
+  project: ProjectEntry;
+  linkedYarn?: YarnEntry;
+}
+
+const { project, linkedYarn } = Astro.props;
+const { data } = project;
+const statusMeta = STATUS_META[data.status];
+---
+
+<aside class="paper-card rounded-2xl p-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2">
+      <span class="text-xs font-semibold uppercase tracking-widest text-terracotta">
+        Knitting Spec
+      </span>
+      <span class="text-xs text-ink-subtle">· 작품 기록 카드</span>
+    </div>
+    <StatusBadge status={data.status} />
+  </div>
+
+  {
+    data.status === 'wip' && (
+      <div class="mt-4 rounded-xl bg-oat/70 p-3.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-medium text-ink">
+            현재 단계: {data.currentStep ?? '열심히 뜨는 중'}
+          </span>
+          <span class="font-semibold text-ochre tabular-nums">{data.progress}%</span>
+        </div>
+        <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-paper ring-1 ring-stitch/60">
+          <div
+            class:list={['h-full rounded-full', statusMeta.barClass]}
+            style={`width: ${data.progress}%`}
+          />
+        </div>
+      </div>
+    )
+  }
+
+  <hr class="stitch-divider my-5" />
+
+  <dl class="grid grid-cols-1 gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
+    <div>
+      <dt class="text-xs text-ink-subtle">종류 / 분류</dt>
+      <dd class="mt-0.5 font-medium text-ink">
+        {data.craft} · {data.category}
+      </dd>
+    </div>
+
+    <div>
+      <dt class="text-xs text-ink-subtle">작업 기간</dt>
+      <dd class="mt-0.5 font-medium text-ink tabular-nums">
+        {formatPeriod(data.startedAt, data.finishedAt)}
+      </dd>
+    </div>
+
+    <div>
+      <dt class="text-xs text-ink-subtle">도안</dt>
+      <dd class="mt-0.5 font-medium text-ink">
+        {data.pattern}
+        {data.patternDesigner && (
+          <span class="text-xs font-normal text-ink-muted"> ({data.patternDesigner})</span>
+        )}
+      </dd>
+    </div>
+
+    <div>
+      <dt class="text-xs text-ink-subtle">사용 바늘</dt>
+      <dd class="mt-0.5 font-medium text-ink">{data.needle}</dd>
+    </div>
+
+    <div>
+      <dt class="text-xs text-ink-subtle">사용 실</dt>
+      <dd class="mt-0.5 font-medium text-ink">
+        {
+          linkedYarn ? (
+            <a
+              href={`/stash#yarn-${data.yarnRef}`}
+              class="text-terracotta underline decoration-terracotta/40 underline-offset-4 hover:decoration-terracotta"
+            >
+              {data.yarnDetail}
+            </a>
+          ) : (
+            data.yarnDetail
+          )
+        }
+        {data.yarnAmountBalls > 0 && (
+          <span class="ml-1.5 rounded bg-oat px-1.5 py-0.5 text-[11px] font-normal text-ink-muted tabular-nums">
+            약 {data.yarnAmountBalls}볼
+          </span>
+        )}
+      </dd>
+    </div>
+
+    <div>
+      <dt class="text-xs text-ink-subtle">게이지 (10×10cm)</dt>
+      <dd class="mt-0.5 font-medium text-ink tabular-nums">
+        {data.gauge ?? '미측정'}
+      </dd>
+    </div>
+
+    <div>
+      <dt class="text-xs text-ink-subtle">체감 난이도</dt>
+      <dd class="mt-0.5 font-medium text-terracotta tracking-wider" aria-label={`난이도 5점 만점에 ${data.difficulty}점`}>
+        {renderStars(data.difficulty)}
+        <span class="ml-1.5 text-xs font-normal text-ink-subtle tabular-nums">
+          ({data.difficulty}/5)
+        </span>
+      </dd>
+    </div>
+  </dl>
+</aside>

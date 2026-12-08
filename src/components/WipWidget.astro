@@ -1,0 +1,62 @@
+---
+import { normalizeSlug, type ProjectEntry } from '../utils/knitting';
+import StatusBadge from './StatusBadge.astro';
+
+interface Props {
+  projects: ProjectEntry[];
+}
+
+const { projects } = Astro.props;
+---
+
+{
+  projects.length > 0 ? (
+    <div class="grid gap-4 sm:grid-cols-2">
+      {projects.map((project) => {
+        const slug = normalizeSlug(project.id);
+        const { data } = project;
+        return (
+          <a
+            href={`/projects/${slug}`}
+            class="paper-card group flex flex-col justify-between rounded-2xl p-5 transition-all hover:border-ochre/60 hover:shadow-sm"
+          >
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <StatusBadge status="wip" compact />
+                <span class="text-xs text-ink-subtle">
+                  {data.craft} · {data.needle}
+                </span>
+              </div>
+              <h3 class="mt-3 font-editorial text-lg font-bold text-ink group-hover:text-terracotta">
+                {data.title}
+              </h3>
+              <p class="mt-1 text-xs text-ink-muted">
+                {data.currentStep ?? data.summary}
+              </p>
+            </div>
+
+            <div class="mt-5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-ink-subtle">진행률</span>
+                <span class="font-semibold text-ochre tabular-nums">{data.progress}%</span>
+              </div>
+              <div class="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-oat">
+                <div
+                  class="h-full rounded-full bg-ochre transition-all duration-300"
+                  style={`width: ${data.progress}%`}
+                />
+              </div>
+              <p class="mt-2.5 truncate text-[11px] text-ink-subtle">
+                🧶 {data.yarnDetail}
+              </p>
+            </div>
+          </a>
+        );
+      })}
+    </div>
+  ) : (
+    <div class="paper-card rounded-2xl p-6 text-center text-sm text-ink-muted">
+      현재 진행 중인 작품이 없습니다. 다음 도안을 골라볼까요?
+    </div>
+  )
+}
