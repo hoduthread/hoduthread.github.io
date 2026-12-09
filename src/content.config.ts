@@ -62,4 +62,18 @@ const yarns = defineCollection({
   }),
 });
 
-export const collections = { projects, yarns };
+const diary = defineCollection({
+  loader: glob({ pattern: '**/[^_]*.{md,mdx}', base: './src/content/diary' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      date: z.coerce.date(),
+      summary: z.string().optional(),
+      mood: z.string().optional(),
+      tags: z.array(z.string()).default([]),
+      cover: image().optional(),
+      coverAlt: z.string().optional(),
+    }),
+});
+
+export const collections = { projects, yarns, diary };

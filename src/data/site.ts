@@ -17,6 +17,7 @@ export const SITE = {
   nav: [
     { href: '/', label: '홈' },
     { href: '/projects', label: '작품 로그' },
+    { href: '/diary', label: '뜨개 일기' },
     { href: '/stash', label: '실 · 도구 · 도안' },
     { href: '/about', label: '소개' },
   ],

@@ -6,12 +6,17 @@ import WipWidget from '../components/WipWidget.astro';
 import { SITE } from '../data/site';
 import {
   computeGrowthStats,
+  formatDate,
   getKnittingDays,
+  normalizeSlug,
   sortProjects,
 } from '../utils/knitting';
 
 const allProjects = sortProjects(await getCollection('projects'));
 const allYarns = await getCollection('yarns');
+const recentDiary = (await getCollection('diary'))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 3);
 
 const wipProjects = allProjects.filter((p) => p.data.status === 'wip');
 const recentProjects = allProjects.slice(0, 4);
@@ -127,4 +132,51 @@ const knittingDays = getKnittingDays(SITE.knittingStartDate);
       )
     }
   </section>
+
+  <!-- Recent Diary -->
+  {
+    recentDiary.length > 0 && (
+      <section class="mt-14">
+        <div class="mb-5 flex items-end justify-between gap-4">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-widest text-sage">Knitting Diary</p>
+            <h2 class="mt-1 font-editorial text-2xl text-ink">최근 뜨개 일기</h2>
+          </div>
+          <a href="/diary" class="text-xs font-medium text-ink-muted hover:text-terracotta">
+            일기 전체 보기 →
+          </a>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-3">
+          {recentDiary.map((entry) => (
+            <a
+              href={`/diary/${normalizeSlug(entry.id)}`}
+              class="paper-card group flex flex-col justify-between rounded-2xl p-5 transition-all hover:-translate-y-0.5 hover:border-terracotta/50 hover:shadow-sm"
+            >
+              <div>
+                <div class="flex items-center justify-between gap-2 text-[11px] text-ink-subtle">
+                  <time class="tabular-nums">{formatDate(entry.data.date)}</time>
+                  {entry.data.mood && <span>{entry.data.mood}</span>}
+                </div>
+                <h3 class="mt-2.5 font-editorial text-lg text-ink group-hover:text-terracotta">
+                  {entry.data.title}
+                </h3>
+                {entry.data.summary && (
+                  <p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-ink-muted">
+                    {entry.data.summary}
+                  </p>
+                )}
+              </div>
+              {entry.data.tags.length > 0 && (
+                <div class="mt-4 flex flex-wrap gap-1 border-t border-dashed border-stitch pt-3">
+                  {entry.data.tags.slice(0, 3).map((tag) => (
+                    <span class="text-[11px] text-ink-subtle">#{tag}</span>
+                  ))}
+                </div>
+              )}
+            </a>
+          ))}
+        </div>
+      </section>
+    )
+  }
 </BaseLayout>
