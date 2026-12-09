@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
+import remarkCjkFriendly from 'remark-cjk-friendly';
 
 // https://astro.build/config
 export default defineConfig({
@@ -12,6 +13,7 @@ export default defineConfig({
     plugins: [/** @type {any} */ (tailwindcss())],
   },
   markdown: {
+    remarkPlugins: [remarkCjkFriendly],
     shikiConfig: {
       theme: 'github-light',
     },
