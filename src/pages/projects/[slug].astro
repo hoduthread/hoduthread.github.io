@@ -4,6 +4,7 @@ import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SpecCard from '../../components/SpecCard.astro';
 import WorkLogThread from '../../components/WorkLogThread.astro';
+import PostEngagement from '../../components/PostEngagement.astro';
 import { normalizeSlug, sortProjects } from '../../utils/knitting';
 
 export async function getStaticPaths() {
@@ -25,6 +26,7 @@ export async function getStaticPaths() {
 const { project, prevProject, nextProject, linkedYarn } = Astro.props;
 const { Content } = await render(project);
 const { data } = project;
+const postId = `projects__${normalizeSlug(project.id)}`;
 ---
 
 <BaseLayout title={data.title} description={data.summary}>
@@ -96,6 +98,9 @@ const { data } = project;
     <div class="prose prose-knitting max-w-none leading-relaxed">
       <Content />
     </div>
+
+    <!-- Views, Cheer & Comments -->
+    <PostEngagement postId={postId} />
 
     <!-- Prev / Next Navigation -->
     <hr class="stitch-divider my-12" />

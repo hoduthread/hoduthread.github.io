@@ -1,0 +1,333 @@
+---
+interface Props {
+  postId: string;
+}
+
+const { postId } = Astro.props;
+---
+
+<section
+  id="post-engagement"
+  data-post-id={postId}
+  class="mt-12 space-y-8"
+  aria-label="조회수, 응원 및 댓글"
+>
+  <!-- Stats & Cheer Bar -->
+  <div class="paper-card flex flex-wrap items-center justify-between gap-4 rounded-2xl px-5 py-4">
+    <div class="flex flex-wrap items-center gap-4 text-xs text-ink-muted tabular-nums">
+      <span class="inline-flex items-center gap-1.5">
+        <span aria-hidden="true">👀</span>
+        조회 <strong id="post-views" class="font-semibold text-ink">-</strong>
+      </span>
+      <span class="text-stitch" aria-hidden="true">·</span>
+      <span class="inline-flex items-center gap-1.5">
+        <span aria-hidden="true">💬</span>
+        댓글 <strong id="post-comment-count" class="font-semibold text-ink">0</strong>
+      </span>
+    </div>
+
+    <button
+      id="post-like-btn"
+      type="button"
+      class="inline-flex items-center gap-2 rounded-full border border-terracotta/35 bg-paper px-4 py-2 text-xs font-medium text-terracotta transition-all hover:bg-terracotta-soft active:scale-95 disabled:cursor-default"
+    >
+      <span id="post-like-icon" aria-hidden="true">🧶</span>
+      <span id="post-like-label">응원하기</span>
+      <span
+        id="post-likes"
+        class="rounded-full bg-terracotta-soft px-2 py-0.5 text-[11px] font-semibold text-terracotta tabular-nums"
+      >
+        -
+      </span>
+    </button>
+  </div>
+
+  <!-- Comments Section -->
+  <div>
+    <div class="mb-4 flex items-end justify-between gap-2">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-terracotta">Comments</p>
+        <h2 class="mt-0.5 font-editorial text-2xl text-ink">댓글 남기기</h2>
+      </div>
+      <span class="text-[11px] text-ink-subtle">로그인 없이 닉네임으로 남길 수 있어요</span>
+    </div>
+
+    <!-- Comment List -->
+    <div id="comment-list" class="space-y-3" aria-live="polite">
+      <div class="paper-card rounded-2xl p-5 text-center text-xs text-ink-subtle">
+        댓글을 불러오는 중...
+      </div>
+    </div>
+
+    <!-- Comment Form -->
+    <form id="comment-form" class="paper-card mt-5 rounded-2xl p-5 sm:p-6" novalidate>
+      <!-- 스팸 봇 방지용 숨김 허니팟 필드 -->
+      <div class="sr-only" aria-hidden="true">
+        <label for="comment-website">Website</label>
+        <input id="comment-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <div class="grid gap-4">
+        <div class="sm:max-w-xs">
+          <label for="comment-author" class="block text-xs font-medium text-ink-muted">
+            닉네임 <span class="text-terracotta">*</span>
+          </label>
+          <input
+            id="comment-author"
+            name="author"
+            type="text"
+            required
+            maxlength="20"
+            placeholder="예: 뜨개지나가던사람"
+            class="mt-1.5 w-full rounded-xl border border-stitch bg-linen/60 px-3.5 py-2 text-sm text-ink placeholder:text-ink-subtle/70 focus:border-terracotta focus:bg-paper focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between">
+            <label for="comment-content" class="block text-xs font-medium text-ink-muted">
+              내용 <span class="text-terracotta">*</span>
+            </label>
+            <span id="comment-char-count" class="text-[11px] text-ink-subtle tabular-nums">
+              0 / 500
+            </span>
+          </div>
+          <textarea
+            id="comment-content"
+            name="content"
+            rows="3"
+            required
+            maxlength="500"
+            placeholder="따뜻한 한마디나 뜨개 이야기 편하게 남겨주세요 🧶"
+            class="mt-1.5 w-full resize-y rounded-xl border border-stitch bg-linen/60 px-3.5 py-2.5 text-sm leading-relaxed text-ink placeholder:text-ink-subtle/70 focus:border-terracotta focus:bg-paper focus:outline-none"
+          ></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p id="comment-feedback" class="text-xs text-ink-muted" role="status"></p>
+          <button
+            id="comment-submit-btn"
+            type="submit"
+            class="rounded-full bg-terracotta px-5 py-2 text-xs font-medium text-paper transition-colors hover:bg-terracotta/90 disabled:opacity-50"
+          >
+            댓글 등록
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<script>
+  import {
+    fetchComments,
+    hasLikedPost,
+    likePost,
+    postComment,
+    trackAndGetPostStats,
+    type CommentItem,
+  } from '../lib/firebase';
+
+  const container = document.getElementById('post-engagement');
+  const postId = container?.dataset.postId;
+
+  if (postId) {
+    const viewsEl = document.getElementById('post-views');
+    const likesEl = document.getElementById('post-likes');
+    const likeBtn = document.getElementById('post-like-btn') as HTMLButtonElement | null;
+    const likeLabel = document.getElementById('post-like-label');
+
+    const commentCountEl = document.getElementById('post-comment-count');
+    const commentListEl = document.getElementById('comment-list');
+    const commentForm = document.getElementById('comment-form') as HTMLFormElement | null;
+    const authorInput = document.getElementById('comment-author') as HTMLInputElement | null;
+    const contentInput = document.getElementById('comment-content') as HTMLTextAreaElement | null;
+    const honeypotInput = document.getElementById('comment-website') as HTMLInputElement | null;
+    const charCountEl = document.getElementById('comment-char-count');
+    const feedbackEl = document.getElementById('comment-feedback');
+    const submitBtn = document.getElementById('comment-submit-btn') as HTMLButtonElement | null;
+
+    // 1. 저장된 닉네임 복원
+    try {
+      const savedAuthor = localStorage.getItem('hoduthread_comment_author');
+      if (savedAuthor && authorInput && !authorInput.value) {
+        authorInput.value = savedAuthor;
+      }
+    } catch {
+      // ignore
+    }
+
+    // 2. 좋아요 버튼 초기 상태
+    function setLikedVisual(liked: boolean) {
+      if (!likeBtn || !likeLabel) return;
+      if (liked) {
+        likeBtn.disabled = true;
+        likeBtn.classList.remove('bg-paper', 'text-terracotta', 'hover:bg-terracotta-soft');
+        likeBtn.classList.add('bg-terracotta-soft', 'text-terracotta', 'border-terracotta/50');
+        likeLabel.textContent = '응원했어요!';
+      }
+    }
+
+    if (hasLikedPost(postId)) {
+      setLikedVisual(true);
+    }
+
+    // 3. 조회수 & 좋아요 로드
+    trackAndGetPostStats(postId)
+      .then(({ views, likes }) => {
+        if (viewsEl) viewsEl.textContent = views.toLocaleString('ko-KR');
+        if (likesEl) likesEl.textContent = likes.toLocaleString('ko-KR');
+      })
+      .catch(() => {
+        if (viewsEl) viewsEl.textContent = '-';
+        if (likesEl) likesEl.textContent = '-';
+      });
+
+    likeBtn?.addEventListener('click', async () => {
+      if (!likeBtn || hasLikedPost(postId)) return;
+      likeBtn.disabled = true;
+      try {
+        const updatedLikes = await likePost(postId);
+        if (likesEl) likesEl.textContent = updatedLikes.toLocaleString('ko-KR');
+        setLikedVisual(true);
+      } catch {
+        likeBtn.disabled = false;
+      }
+    });
+
+    // 4. 댓글 목록 렌더링 (XSS 안전하게 DOM API 사용)
+    function formatCommentDate(date: Date): string {
+      return new Intl.DateTimeFormat('ko-KR', {
+        timeZone: 'Asia/Seoul',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      }).format(date);
+    }
+
+    function renderComments(items: CommentItem[]) {
+      if (!commentListEl) return;
+      if (commentCountEl) commentCountEl.textContent = String(items.length);
+
+      commentListEl.innerHTML = '';
+
+      if (items.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'paper-card rounded-2xl p-6 text-center text-xs text-ink-muted';
+        empty.textContent = '아직 댓글이 없습니다. 첫 번째 응원 댓글을 남겨보세요! 🧶';
+        commentListEl.appendChild(empty);
+        return;
+      }
+
+      for (const item of items) {
+        const card = document.createElement('article');
+        card.className = 'paper-card rounded-2xl px-5 py-4';
+
+        const header = document.createElement('div');
+        header.className = 'flex flex-wrap items-center justify-between gap-2 text-xs';
+
+        const authorEl = document.createElement('span');
+        authorEl.className = 'font-semibold text-ink';
+        authorEl.textContent = item.author;
+
+        const dateEl = document.createElement('time');
+        dateEl.className = 'text-[11px] text-ink-subtle tabular-nums';
+        dateEl.textContent = formatCommentDate(item.createdAt);
+
+        header.append(authorEl, dateEl);
+
+        const body = document.createElement('p');
+        body.className = 'mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-ink-muted';
+        body.textContent = item.content;
+
+        card.append(header, body);
+        commentListEl.appendChild(card);
+      }
+    }
+
+    async function loadComments() {
+      try {
+        const items = await fetchComments(postId!);
+        renderComments(items);
+      } catch {
+        if (commentListEl) {
+          commentListEl.innerHTML = '';
+          const err = document.createElement('div');
+          err.className = 'paper-card rounded-2xl p-5 text-center text-xs text-ink-muted';
+          err.textContent = '댓글을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.';
+          commentListEl.appendChild(err);
+        }
+      }
+    }
+
+    loadComments();
+
+    // 5. 글자 수 카운터 & 제출 처리
+    contentInput?.addEventListener('input', () => {
+      if (charCountEl) {
+        charCountEl.textContent = `${contentInput.value.length} / 500`;
+      }
+    });
+
+    commentForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!authorInput || !contentInput || !submitBtn) return;
+
+      // 허니팟 채워졌으면 봇으로 간주하고 조용히 무시
+      if (honeypotInput && honeypotInput.value.trim().length > 0) {
+        contentInput.value = '';
+        return;
+      }
+
+      const author = authorInput.value.trim();
+      const content = contentInput.value.trim();
+
+      if (!author) {
+        if (feedbackEl) {
+          feedbackEl.textContent = '닉네임을 입력해 주세요.';
+          feedbackEl.className = 'text-xs text-terracotta';
+        }
+        authorInput.focus();
+        return;
+      }
+
+      if (!content) {
+        if (feedbackEl) {
+          feedbackEl.textContent = '댓글 내용을 입력해 주세요.';
+          feedbackEl.className = 'text-xs text-terracotta';
+        }
+        contentInput.focus();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = '등록 중...';
+      if (feedbackEl) {
+        feedbackEl.textContent = '';
+      }
+
+      try {
+        await postComment(postId, author, content);
+        contentInput.value = '';
+        if (charCountEl) charCountEl.textContent = '0 / 500';
+        if (feedbackEl) {
+          feedbackEl.textContent = '댓글이 등록되었습니다! 🧶';
+          feedbackEl.className = 'text-xs text-sage';
+        }
+        await loadComments();
+      } catch (err) {
+        if (feedbackEl) {
+          feedbackEl.textContent =
+            err instanceof Error ? err.message : '댓글 등록에 실패했습니다.';
+          feedbackEl.className = 'text-xs text-terracotta';
+        }
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '댓글 등록';
+      }
+    });
+  }
+</script>
