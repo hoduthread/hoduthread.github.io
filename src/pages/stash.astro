@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import rawToolsData from '../data/tools.json';
+import rawPatternsData from '../data/patterns.json';
 import { normalizeSlug, sortProjects } from '../utils/knitting';
 
 interface ToolItem {
@@ -13,12 +14,26 @@ interface ToolItem {
   favorite?: boolean;
 }
 
+interface PatternItem {
+  type: '책' | '잡지' | '단독 도안';
+  craft: '대바늘' | '코바늘' | '혼합';
+  title: string;
+  author?: string;
+  url?: string;
+  status?: '뜨는 중' | '완성함' | '떠볼 예정' | '소장 중';
+  wishlist?: string[];
+  note?: string;
+  projectRef?: string;
+}
+
 const toolsData = rawToolsData as ToolItem[];
+const patternsData = rawPatternsData as PatternItem[];
 
 const yarns = (await getCollection('yarns')).sort(
   (a, b) => b.data.addedAt.getTime() - a.data.addedAt.getTime()
 );
 const projects = sortProjects(await getCollection('projects'));
+const projectsMap = new Map(projects.map((p) => [normalizeSlug(p.id), p]));
 
 const renderedYarns = await Promise.all(
   yarns.map(async (yarn) => {
@@ -30,23 +45,44 @@ const renderedYarns = await Promise.all(
 );
 
 const toolCategories = Array.from(new Set(toolsData.map((t) => t.category)));
+const patternTypes: Array<PatternItem['type']> = (
+  ['책', '잡지', '단독 도안'] as Array<PatternItem['type']>
+).filter((type) => patternsData.some((p) => p.type === type));
+
+const PATTERN_TYPE_HEADING: Record<PatternItem['type'], string> = {
+  책: '📚 뜨개 책',
+  잡지: '🗞️ 뜨개 잡지',
+  '단독 도안': '📄 단독 도안',
+};
+
+const PATTERN_STATUS_STYLE: Record<NonNullable<PatternItem['status']>, string> = {
+  '뜨는 중': 'border-ochre/30 bg-ochre-soft text-ochre',
+  '완성함': 'border-sage/30 bg-sage-soft text-sage',
+  '떠볼 예정': 'border-terracotta/30 bg-terracotta-soft text-terracotta',
+  '소장 중': 'border-stitch bg-oat text-ink-muted',
+};
 
 function renderDots(score: number, max = 5) {
   return Array.from({ length: max }, (_, idx) => idx < score);
 }
 ---
 
-<BaseLayout title="실 · 도구 기록장" description="써본 실의 촉감·보풀·재구매 후기와 보유 중인 바늘·부자재 기록">
+<BaseLayout
+  title="실 · 도구 · 도안"
+  description="써본 실 후기, 보유 중인 바늘·부자재, 소장한 뜨개 책과 도안 기록장"
+>
   <header class="mb-8">
-    <p class="text-xs font-semibold uppercase tracking-widest text-terracotta">Yarn & Tools</p>
-    <h1 class="mt-1 font-editorial text-3xl font-bold text-ink">실 · 도구 기록장</h1>
+    <p class="text-xs font-semibold uppercase tracking-widest text-terracotta">
+      Yarn · Tools · Library
+    </p>
+    <h1 class="mt-1 font-editorial text-3xl font-bold text-ink">실 · 도구 · 도안</h1>
     <p class="mt-2 text-sm text-ink-muted">
-      직접 떠본 실의 감촉과 보풀 정도, 그리고 손에 잘 맞는 바늘과 부자재를 모아둡니다.
+      직접 떠본 실 후기, 손에 익은 바늘·부자재, 그리고 소장 중인 뜨개 책과 도안을 모아둡니다.
     </p>
   </header>
 
   <!-- Tabs -->
-  <div class="mb-8 inline-flex rounded-full border border-stitch bg-paper p-1" role="tablist">
+  <div class="mb-8 inline-flex flex-wrap gap-1 rounded-2xl border border-stitch bg-paper p-1 sm:rounded-full" role="tablist">
     <button
       type="button"
       role="tab"
@@ -54,7 +90,7 @@ function renderDots(score: number, max = 5) {
       data-stash-tab="yarns"
       class="stash-tab-btn rounded-full bg-terracotta px-4 py-1.5 text-xs font-semibold text-paper transition-colors"
     >
-      써본 실 노트 ({yarns.length})
+      써본 실 ({yarns.length})
     </button>
     <button
       type="button"
@@ -63,7 +99,16 @@ function renderDots(score: number, max = 5) {
       data-stash-tab="tools"
       class="stash-tab-btn rounded-full px-4 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:text-ink"
     >
-      보유 바늘 · 도구 ({toolsData.length})
+      바늘 · 도구 ({toolsData.length})
+    </button>
+    <button
+      type="button"
+      role="tab"
+      aria-selected="false"
+      data-stash-tab="patterns"
+      class="stash-tab-btn rounded-full px-4 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:text-ink"
+    >
+      도안 · 책 ({patternsData.length})
     </button>
   </div>
 
@@ -76,137 +121,137 @@ function renderDots(score: number, max = 5) {
         </div>
       ) : (
         renderedYarns.map(({ yarn, slug, Content, usedProjects }) => (
-        <article id={`yarn-${slug}`} class="paper-card scroll-mt-24 rounded-2xl p-6 sm:p-7">
-          <div class="flex flex-wrap items-start justify-between gap-4">
-            <div class="flex items-start gap-3.5">
-              <span
-                class="mt-1 h-9 w-9 shrink-0 rounded-full border border-stitch shadow-inner"
-                style={`background-color: ${yarn.data.swatchColor}`}
-                aria-hidden="true"
-              />
-              <div>
-                <div class="text-xs font-medium text-ink-subtle">
-                  {yarn.data.brand}{yarn.data.weight ? ` · ${yarn.data.weight}` : ''}
+          <article id={`yarn-${slug}`} class="paper-card scroll-mt-24 rounded-2xl p-6 sm:p-7">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div class="flex items-start gap-3.5">
+                <span
+                  class="mt-1 h-9 w-9 shrink-0 rounded-full border border-stitch shadow-inner"
+                  style={`background-color: ${yarn.data.swatchColor}`}
+                  aria-hidden="true"
+                />
+                <div>
+                  <div class="text-xs font-medium text-ink-subtle">
+                    {yarn.data.brand}{yarn.data.weight ? ` · ${yarn.data.weight}` : ''}
+                  </div>
+                  <h2 class="mt-0.5 font-editorial text-xl font-bold text-ink">
+                    {
+                      yarn.data.productUrl ? (
+                        <a
+                          href={yarn.data.productUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="hover:text-terracotta hover:underline underline-offset-4"
+                        >
+                          {yarn.data.name} ↗
+                        </a>
+                      ) : (
+                        yarn.data.name
+                      )
+                    }
+                  </h2>
                 </div>
-                <h2 class="mt-0.5 font-editorial text-xl font-bold text-ink">
-                  {
-                    yarn.data.productUrl ? (
-                      <a
-                        href={yarn.data.productUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="hover:text-terracotta hover:underline underline-offset-4"
-                      >
-                        {yarn.data.name} ↗
-                      </a>
-                    ) : (
-                      yarn.data.name
-                    )
-                  }
-                </h2>
+              </div>
+
+              <span
+                class:list={[
+                  'rounded-full border px-3 py-1 text-xs font-medium',
+                  yarn.data.repurchase
+                    ? 'border-sage/30 bg-sage-soft text-sage'
+                    : 'border-slate-yarn/25 bg-slate-soft text-slate-yarn',
+                ]}
+              >
+                {yarn.data.repurchase ? '재구매 의사 있음' : '재구매 보류'}
+              </span>
+            </div>
+
+            <p class="mt-3 text-sm text-ink-muted">{yarn.data.summary}</p>
+
+            <!-- Yarn Specs -->
+            <div class="mt-5 grid grid-cols-1 gap-4 rounded-xl bg-oat/65 p-4 text-xs sm:grid-cols-4">
+              <div>
+                <div class="text-ink-subtle">혼용률</div>
+                <div class="mt-1 font-medium text-ink">{yarn.data.fiber}</div>
+              </div>
+              <div>
+                <div class="text-ink-subtle">추천 바늘</div>
+                <div class="mt-1 font-medium text-ink">{yarn.data.recommendedNeedle ?? '—'}</div>
+              </div>
+              <div>
+                <div class="text-ink-subtle">
+                  부드러움{yarn.data.softness ? ` (${yarn.data.softness}/5)` : ''}
+                </div>
+                {
+                  yarn.data.softness ? (
+                    <div class="mt-1.5 flex items-center gap-1" aria-label={`부드러움 ${yarn.data.softness}점`}>
+                      {renderDots(yarn.data.softness).map((filled) => (
+                        <span
+                          class:list={[
+                            'h-2 w-2 rounded-full',
+                            filled ? 'bg-sage' : 'bg-stitch',
+                          ]}
+                        />
+                      ))}
+                    </div>
+                  ) : (
+                    <div class="mt-1 text-ink-subtle">—</div>
+                  )
+                }
+              </div>
+              <div>
+                <div class="text-ink-subtle">
+                  보풀 / 날림{yarn.data.pilling ? ` (${yarn.data.pilling}/5)` : ''}
+                </div>
+                {
+                  yarn.data.pilling ? (
+                    <div class="mt-1.5 flex items-center gap-1" aria-label={`보풀 ${yarn.data.pilling}점`}>
+                      {renderDots(yarn.data.pilling).map((filled) => (
+                        <span
+                          class:list={[
+                            'h-2 w-2 rounded-full',
+                            filled ? 'bg-terracotta' : 'bg-stitch',
+                          ]}
+                        />
+                      ))}
+                    </div>
+                  ) : (
+                    <div class="mt-1 text-ink-subtle">—</div>
+                  )
+                }
               </div>
             </div>
 
-            <span
-              class:list={[
-                'rounded-full border px-3 py-1 text-xs font-medium',
-                yarn.data.repurchase
-                  ? 'border-sage/30 bg-sage-soft text-sage'
-                  : 'border-slate-yarn/25 bg-slate-soft text-slate-yarn',
-              ]}
-            >
-              {yarn.data.repurchase ? '재구매 의사 있음' : '재구매 보류'}
-            </span>
-          </div>
-
-          <p class="mt-3 text-sm text-ink-muted">{yarn.data.summary}</p>
-
-          <!-- Yarn Specs -->
-          <div class="mt-5 grid grid-cols-1 gap-4 rounded-xl bg-oat/65 p-4 text-xs sm:grid-cols-4">
-            <div>
-              <div class="text-ink-subtle">혼용률</div>
-              <div class="mt-1 font-medium text-ink">{yarn.data.fiber}</div>
-            </div>
-            <div>
-              <div class="text-ink-subtle">추천 바늘</div>
-              <div class="mt-1 font-medium text-ink">{yarn.data.recommendedNeedle ?? '—'}</div>
-            </div>
-            <div>
-              <div class="text-ink-subtle">
-                부드러움{yarn.data.softness ? ` (${yarn.data.softness}/5)` : ''}
-              </div>
-              {
-                yarn.data.softness ? (
-                  <div class="mt-1.5 flex items-center gap-1" aria-label={`부드러움 ${yarn.data.softness}점`}>
-                    {renderDots(yarn.data.softness).map((filled) => (
-                      <span
-                        class:list={[
-                          'h-2 w-2 rounded-full',
-                          filled ? 'bg-sage' : 'bg-stitch',
-                        ]}
-                      />
-                    ))}
-                  </div>
-                ) : (
-                  <div class="mt-1 text-ink-subtle">—</div>
-                )
-              }
-            </div>
-            <div>
-              <div class="text-ink-subtle">
-                보풀 / 날림{yarn.data.pilling ? ` (${yarn.data.pilling}/5)` : ''}
-              </div>
-              {
-                yarn.data.pilling ? (
-                  <div class="mt-1.5 flex items-center gap-1" aria-label={`보풀 ${yarn.data.pilling}점`}>
-                    {renderDots(yarn.data.pilling).map((filled) => (
-                      <span
-                        class:list={[
-                          'h-2 w-2 rounded-full',
-                          filled ? 'bg-terracotta' : 'bg-stitch',
-                        ]}
-                      />
-                    ))}
-                  </div>
-                ) : (
-                  <div class="mt-1 text-ink-subtle">—</div>
-                )
-              }
-            </div>
-          </div>
-
-          {yarn.data.colorways.length > 0 && (
-            <div class="mt-4 flex flex-wrap items-center gap-1.5 text-xs">
-              <span class="text-ink-subtle">써본 색상:</span>
-              {yarn.data.colorways.map((c) => (
-                <span class="rounded-full border border-stitch bg-paper px-2.5 py-0.5 text-[11px] text-ink-muted">
-                  {c}
-                </span>
-              ))}
-            </div>
-          )}
-
-          <div class="prose prose-knitting prose-sm mt-4 max-w-none text-ink-muted">
-            <Content />
-          </div>
-
-          {usedProjects.length > 0 && (
-            <div class="mt-5 border-t border-dashed border-stitch pt-4">
-              <span class="text-xs font-medium text-ink-subtle">이 실로 뜬 작품:</span>
-              <div class="mt-2 flex flex-wrap gap-2">
-                {usedProjects.map((project) => (
-                  <a
-                    href={`/projects/${normalizeSlug(project.id)}`}
-                    class="inline-flex items-center gap-1 rounded-full border border-terracotta/30 bg-terracotta-soft/70 px-3 py-1 text-xs font-medium text-terracotta transition-colors hover:bg-terracotta hover:text-paper"
-                  >
-                    🧶 {project.data.title}
-                  </a>
+            {yarn.data.colorways.length > 0 && (
+              <div class="mt-4 flex flex-wrap items-center gap-1.5 text-xs">
+                <span class="text-ink-subtle">써본 색상:</span>
+                {yarn.data.colorways.map((c) => (
+                  <span class="rounded-full border border-stitch bg-paper px-2.5 py-0.5 text-[11px] text-ink-muted">
+                    {c}
+                  </span>
                 ))}
               </div>
+            )}
+
+            <div class="prose prose-knitting prose-sm mt-4 max-w-none text-ink-muted">
+              <Content />
             </div>
-          )}
-        </article>
-      ))
+
+            {usedProjects.length > 0 && (
+              <div class="mt-5 border-t border-dashed border-stitch pt-4">
+                <span class="text-xs font-medium text-ink-subtle">이 실로 뜬 작품:</span>
+                <div class="mt-2 flex flex-wrap gap-2">
+                  {usedProjects.map((project) => (
+                    <a
+                      href={`/projects/${normalizeSlug(project.id)}`}
+                      class="inline-flex items-center gap-1 rounded-full border border-terracotta/30 bg-terracotta-soft/70 px-3 py-1 text-xs font-medium text-terracotta transition-colors hover:bg-terracotta hover:text-paper"
+                    >
+                      🧶 {project.data.title}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+          </article>
+        ))
       )
     }
   </section>
@@ -220,70 +265,181 @@ function renderDots(score: number, max = 5) {
         </div>
       ) : (
         toolCategories.map((category) => {
-        const items = toolsData.filter((t) => t.category === category);
-        return (
-          <div>
-            <h2 class="mb-3 font-editorial text-xl font-bold text-ink">{category}</h2>
-            <div class="grid gap-4 sm:grid-cols-2">
-              {items.map((tool) => (
-                <div class="paper-card rounded-2xl p-5">
-                  <div class="flex items-start justify-between gap-2">
-                    <div>
-                      {tool.brand && <div class="text-xs text-ink-subtle">{tool.brand}</div>}
-                      <h3 class="mt-0.5 font-editorial text-base font-bold text-ink">
-                        {tool.name}
-                      </h3>
+          const items = toolsData.filter((t) => t.category === category);
+          return (
+            <div>
+              <h2 class="mb-3 font-editorial text-xl font-bold text-ink">{category}</h2>
+              <div class="grid gap-4 sm:grid-cols-2">
+                {items.map((tool) => (
+                  <div class="paper-card rounded-2xl p-5">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        {tool.brand && <div class="text-xs text-ink-subtle">{tool.brand}</div>}
+                        <h3 class="mt-0.5 font-editorial text-base font-bold text-ink">
+                          {tool.name}
+                        </h3>
+                      </div>
+                      {tool.favorite && (
+                        <span class="rounded-full border border-ochre/30 bg-ochre-soft px-2.5 py-0.5 text-[11px] font-medium text-ochre">
+                          ★ 자주 씀
+                        </span>
+                      )}
                     </div>
-                    {tool.favorite && (
-                      <span class="rounded-full border border-ochre/30 bg-ochre-soft px-2.5 py-0.5 text-[11px] font-medium text-ochre">
-                        ★ 자주 씀
-                      </span>
+                    {tool.sizes && (
+                      <div class="mt-2 inline-block rounded bg-oat px-2 py-0.5 text-xs text-ink-muted">
+                        규격: {tool.sizes}
+                      </div>
+                    )}
+                    {tool.note && (
+                      <p class="mt-3 text-xs leading-relaxed text-ink-muted">{tool.note}</p>
                     )}
                   </div>
-                  {tool.sizes && (
-                    <div class="mt-2 inline-block rounded bg-oat px-2 py-0.5 text-xs text-ink-muted">
-                      규격: {tool.sizes}
-                    </div>
-                  )}
-                  {tool.note && (
-                    <p class="mt-3 text-xs leading-relaxed text-ink-muted">{tool.note}</p>
-                  )}
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
-        );
-      })
+          );
+        })
+      )
+    }
+  </section>
+
+  <!-- Patterns & Books Panel -->
+  <section id="panel-patterns" class="hidden space-y-8">
+    {
+      patternTypes.length === 0 ? (
+        <div class="paper-card rounded-2xl p-10 text-center text-sm text-ink-muted">
+          아직 등록된 도안이나 책이 없습니다.
+        </div>
+      ) : (
+        patternTypes.map((type) => {
+          const items = patternsData.filter((p) => p.type === type);
+          return (
+            <div>
+              <div class="mb-3 flex items-center gap-2">
+                <h2 class="font-editorial text-xl font-bold text-ink">
+                  {PATTERN_TYPE_HEADING[type]}
+                </h2>
+                <span class="rounded-full bg-oat px-2.5 py-0.5 text-xs text-ink-muted tabular-nums">
+                  {items.length}
+                </span>
+              </div>
+
+              <div class="grid gap-4 sm:grid-cols-2">
+                {items.map((item) => {
+                  const linkedProject = item.projectRef
+                    ? projectsMap.get(item.projectRef)
+                    : undefined;
+                  return (
+                    <article class="paper-card flex flex-col justify-between rounded-2xl p-5">
+                      <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <span class="rounded-md bg-oat px-2 py-0.5 text-[11px] font-medium text-ink-muted">
+                            {item.craft}
+                          </span>
+                          {item.status && (
+                            <span
+                              class:list={[
+                                'rounded-full border px-2.5 py-0.5 text-[11px] font-medium',
+                                PATTERN_STATUS_STYLE[item.status],
+                              ]}
+                            >
+                              {item.status}
+                            </span>
+                          )}
+                        </div>
+
+                        <h3 class="mt-2.5 font-editorial text-lg font-bold text-ink">
+                          {
+                            item.url ? (
+                              <a
+                                href={item.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="hover:text-terracotta hover:underline underline-offset-4"
+                              >
+                                {item.title} ↗
+                              </a>
+                            ) : (
+                              item.title
+                            )
+                          }
+                        </h3>
+
+                        {item.author && (
+                          <div class="mt-0.5 text-xs text-ink-subtle">{item.author}</div>
+                        )}
+
+                        {item.note && (
+                          <p class="mt-2.5 text-xs leading-relaxed text-ink-muted">{item.note}</p>
+                        )}
+
+                        {item.wishlist && item.wishlist.length > 0 && (
+                          <div class="mt-3 flex flex-wrap items-center gap-1.5">
+                            <span class="text-[11px] text-ink-subtle">떠보고 싶은 작품:</span>
+                            {item.wishlist.map((w) => (
+                              <span class="rounded-full border border-stitch bg-linen px-2.5 py-0.5 text-[11px] text-ink-muted">
+                                {w}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      {linkedProject && (
+                        <div class="mt-4 border-t border-dashed border-stitch pt-3">
+                          <a
+                            href={`/projects/${normalizeSlug(linkedProject.id)}`}
+                            class="inline-flex items-center gap-1 text-xs font-medium text-terracotta hover:underline underline-offset-4"
+                          >
+                            🧶 {linkedProject.data.title} 작업 로그 보기 →
+                          </a>
+                        </div>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })
       )
     }
   </section>
 
   <script>
     const tabBtns = document.querySelectorAll<HTMLButtonElement>('.stash-tab-btn');
-    const yarnsPanel = document.getElementById('panel-yarns');
-    const toolsPanel = document.getElementById('panel-tools');
+    const panels: Record<string, HTMLElement | null> = {
+      yarns: document.getElementById('panel-yarns'),
+      tools: document.getElementById('panel-tools'),
+      patterns: document.getElementById('panel-patterns'),
+    };
 
     function activateTab(tab: string) {
+      const target = panels[tab] ? tab : 'yarns';
       tabBtns.forEach((btn) => {
-        const active = btn.dataset.stashTab === tab;
+        const active = btn.dataset.stashTab === target;
         btn.setAttribute('aria-selected', String(active));
         btn.className = active
           ? 'stash-tab-btn rounded-full bg-terracotta px-4 py-1.5 text-xs font-semibold text-paper transition-colors'
           : 'stash-tab-btn rounded-full px-4 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:text-ink';
       });
-      yarnsPanel?.classList.toggle('hidden', tab !== 'yarns');
-      toolsPanel?.classList.toggle('hidden', tab !== 'tools');
+      Object.entries(panels).forEach(([key, el]) => {
+        el?.classList.toggle('hidden', key !== target);
+      });
     }
 
     tabBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        activateTab(btn.dataset.stashTab || 'yarns');
+        const next = btn.dataset.stashTab || 'yarns';
+        activateTab(next);
+        history.replaceState(null, '', next === 'yarns' ? '#yarns' : `#${next}`);
       });
     });
 
-    // URL 해시가 #yarn-...이면 실 탭 유지
     if (window.location.hash === '#tools') {
       activateTab('tools');
+    } else if (window.location.hash === '#patterns') {
+      activateTab('patterns');
     }
   </script>
 </BaseLayout>

@@ -64,9 +64,20 @@
 
   h1, h2, h3, .font-editorial {
     font-family: var(--font-serif);
-    font-weight: 400;
     letter-spacing: 0em;
   }
+}
+
+/* 코트라 희망체(단일 400 웨이트) 브라우저 임의 굵게 렌더링(faux-bold) 방지 */
+h1,
+h2,
+h3,
+.font-editorial,
+.prose-knitting h1,
+.prose-knitting h2,
+.prose-knitting h3 {
+  font-weight: 400 !important;
+  font-synthesis-weight: none;
 }
 
 /* 종이 다이어리·스티치 디테일 */

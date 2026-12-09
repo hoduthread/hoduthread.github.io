@@ -1,0 +1,42 @@
+[
+  {
+    "type": "책",
+    "craft": "대바늘",
+    "title": "대바늘 뜨개 대백과",
+    "status": "소장 중"
+  },
+  {
+    "type": "책",
+    "craft": "대바늘",
+    "title": "나를 위한 뜨개",
+    "status": "소장 중"
+  },
+  {
+    "type": "책",
+    "craft": "코바늘",
+    "title": "그래니 스퀘어 사각 모티브 100 소스북",
+    "status": "소장 중"
+  },
+  {
+    "type": "잡지",
+    "craft": "혼합",
+    "title": "털실타래 2025년 겨울호 (14호)",
+    "status": "소장 중"
+  },
+  {
+    "type": "잡지",
+    "craft": "혼합",
+    "title": "털실타래 2026년 가을호 (17호)",
+    "status": "소장 중"
+  },
+  {
+    "type": "단독 도안",
+    "craft": "대바늘",
+    "title": "콜리와 친구들 베스트",
+    "author": "얀에이 (Yarn-A)",
+    "url": "https://yarn-a.com/product/detail.html?product_no=4455&cate_no=547&display_group=1",
+    "status": "뜨는 중",
+    "note": "첫 의류이자 첫 3배색 도전 도안.",
+    "projectRef": "2026-12-collie-and-friends-vest"
+  }
+]
