@@ -1,9 +1,9 @@
 ---
 title: "콜리와 친구들 베스트"
-summary: "첫 의류이자 첫 3배색 도전작! 총 6단계 중 5단계 고무단 뜨기에 진입했다."
+summary: "첫 의류이자 첫 3배색 도전작! 총 6단계 중 5단계 고무단 구간을 순항 중이다."
 status: "wip"
-progress: 80
-currentStep: "총 6단계 중 5단계 — 고무단 뜨기 시작"
+progress: 85
+currentStep: "총 6단계 중 5단계 — 고무단 뜨는 중"
 craft: "대바늘"
 category: "의류"
 pattern: "콜리와 친구들 베스트"
@@ -53,10 +53,10 @@ workLog:
     progress: 80
     text: "대망의 3배색단 완료!"
     milestone: true
-  - date: "현재"
-    label: "5/6단계"
-    progress: 80
-    text: "총 6단계 중 5단계 — 고무단 뜨기 시작 🧶"
+  - date: "12.09"
+    label: "7일 차"
+    progress: 85
+    text: "총 6단계 중 5단계 — 고무단 쭉쭉 진행 중! 생각보다 가로로 잘 늘어나서 신기했다 🧶"
     milestone: true
 featured: true
 ---
