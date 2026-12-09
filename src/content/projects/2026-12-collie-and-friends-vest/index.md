@@ -11,7 +11,6 @@ patternUrl: "https://yarn-a.com/product/detail.html?product_no=4455&cate_no=547&
 needle: "니트프로 진저 5.0mm, 치아오구 스틸 4.5mm"
 gauge: "세탁 후 최종 19코 × 26단"
 gaugeBeforeWash: "20코 × 26단"
-gaugePattern: "16.5코 × 22단"
 yarnRef: "knitt-cozy-wool"
 yarnDetail: "[대체실] 니뜨 코지울 — 인디블루(메인), 블랙·아이보리(배색)"
 yarnAmountBalls: 0
