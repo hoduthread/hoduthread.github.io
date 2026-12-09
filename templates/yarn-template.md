@@ -2,6 +2,7 @@
 # 새 실 노트 작성 시 src/content/yarns/실슬러그.md 로 복사해 사용하세요.
 name: "실 이름"
 brand: "브랜드명"
+# productUrl: "https://..." # 실 상품 링크 (선택)
 fiber: "예: 메리노 울 100%"
 weight: "예: DK (50g / 115m)"
 recommendedNeedle: "예: 4.0mm"

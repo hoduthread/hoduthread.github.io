@@ -9,6 +9,7 @@ craft: "대바늘" # 대바늘 | 코바늘 | 혼합
 category: "소품" # 의류 | 소품 | 가방 | 인형 | 기타
 pattern: "도안 이름"
 patternDesigner: "디자이너 이름 (선택)"
+# patternUrl: "https://..." # 도안 링크 (선택)
 needle: "예: 4.5mm, 5.0mm"
 gauge: "예: 18코 × 24단 (10cm)"
 yarnRef: "" # src/content/yarns/<slug>.md 와 연결할 파일명 (선택)

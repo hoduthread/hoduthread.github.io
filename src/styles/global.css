@@ -1,6 +1,22 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+@font-face {
+  font-family: 'KotraHope';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2110@1.0/KOTRAHOPE.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'SchoolSafeBoardMarker';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2511-1@1.0/HakgyoansimBoadmarkerR.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme {
   --color-linen: #faf6f0;
   --color-paper: #fffdf9;
@@ -21,8 +37,8 @@
   --color-slate-yarn: #7a726c;
   --color-slate-soft: #ece9e6;
 
-  --font-serif: "Gowun Batang", "Noto Serif KR", Georgia, serif;
-  --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --font-serif: "KotraHope", "SchoolSafeBoardMarker", sans-serif;
+  --font-sans: "SchoolSafeBoardMarker", "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
 }
 
 @layer base {
@@ -30,6 +46,8 @@
     background-color: var(--color-linen);
     color: var(--color-ink);
     font-family: var(--font-sans);
+    font-size: 16px;
+    letter-spacing: 0.005em;
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
   }
@@ -46,7 +64,8 @@
 
   h1, h2, h3, .font-editorial {
     font-family: var(--font-serif);
-    letter-spacing: -0.02em;
+    font-weight: 400;
+    letter-spacing: 0em;
   }
 }
 

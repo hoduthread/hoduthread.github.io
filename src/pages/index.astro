@@ -16,6 +16,7 @@ const allYarns = await getCollection('yarns');
 const wipProjects = allProjects.filter((p) => p.data.status === 'wip');
 const recentProjects = allProjects.slice(0, 4);
 const stats = computeGrowthStats(allProjects, allYarns);
+const crochetDays = getKnittingDays(SITE.crochetStartDate);
 const knittingDays = getKnittingDays(SITE.knittingStartDate);
 ---
 
@@ -23,12 +24,15 @@ const knittingDays = getKnittingDays(SITE.knittingStartDate);
   <!-- Editorial Hero -->
   <section class="relative">
     <div class="paper-card rounded-3xl p-7 sm:p-10">
-      <div class="flex flex-wrap items-center gap-2.5 text-xs">
+      <div class="flex flex-wrap items-center gap-2 text-xs">
         <span class="inline-flex items-center gap-1.5 rounded-full border border-terracotta/25 bg-terracotta-soft px-3 py-1 font-semibold text-terracotta tabular-nums">
-          🧶 뜨개질 D+{knittingDays}
+          🧶 코바늘 D+{crochetDays}
+        </span>
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-sage/25 bg-sage-soft px-3 py-1 font-semibold text-sage tabular-nums">
+          🪡 대바늘 D+{knittingDays}
         </span>
         <span class="text-ink-subtle tabular-nums">
-          Since {SITE.knittingStartDate.replaceAll('-', '.')}
+          {SITE.crochetStartDate.replaceAll('-', '.')} → {SITE.knittingStartDate.replaceAll('-', '.')}
         </span>
       </div>
 
@@ -111,8 +115,16 @@ const knittingDays = getKnittingDays(SITE.knittingStartDate);
         전체 {stats.totalProjects}개 보기 →
       </a>
     </div>
-    <div class="grid gap-6 sm:grid-cols-2">
-      {recentProjects.map((project) => <ProjectCard project={project} />)}
-    </div>
+    {
+      recentProjects.length > 0 ? (
+        <div class="grid gap-6 sm:grid-cols-2">
+          {recentProjects.map((project) => <ProjectCard project={project} />)}
+        </div>
+      ) : (
+        <div class="paper-card rounded-2xl p-8 text-center text-sm text-ink-muted">
+          아직 기록된 작품이 없습니다. 첫 뜨개 로그를 채워보세요!
+        </div>
+      )
+    }
   </section>
 </BaseLayout>

@@ -1,50 +1,30 @@
 [
   {
-    "category": "대바늘",
-    "name": "조립식 대바늘 세트 (13cm)",
-    "brand": "치아오구 (ChiaoGoo) Red Lace",
-    "sizes": "3.5mm ~ 6.0mm",
-    "note": "케이블 꼬임이 거의 없고 바늘 끝이 적당히 날렵해 무늬 뜨기할 때 편하다.",
-    "favorite": true
-  },
-  {
-    "category": "대바늘",
-    "name": "대나무 줄바늘",
-    "brand": "클로버 (Clover) 타쿠미",
-    "sizes": "4.5mm, 5.0mm (80cm)",
-    "note": "처음 시작할 때 샀던 바늘. 미끄러지지 않아서 코가 잘 빠지지 않는다.",
-    "favorite": false
-  },
-  {
     "category": "코바늘",
-    "name": "에티모 로즈 코바늘",
+    "name": "튤립 에티모",
     "brand": "튤립 (Tulip)",
-    "sizes": "5호(3.0mm), 6호(3.5mm), 7호(4.0mm)",
-    "note": "손잡이 쿠션감이 좋아서 장시간 소품 뜰 때 손목 부담이 적다.",
+    "sizes": "4호, 5호, 6호, 7호",
     "favorite": true
   },
   {
-    "category": "부자재",
-    "name": "옷핀형 금속 단수링",
-    "brand": "기본 소품",
-    "sizes": "소형 30개입",
-    "note": "실에 걸림이 적어 코 수 표시·래글런 표시용으로 가장 자주 쓴다.",
-    "favorite": true
-  },
-  {
-    "category": "부자재",
-    "name": "블로킹 매트 & T핀 세트",
+    "category": "대바늘",
+    "name": "니트프로 진저 디럭스",
     "brand": "니트프로 (KnitPro)",
-    "sizes": "30×30cm 퍼즐형 9매",
-    "note": "세탁 후 모양 잡을 때 필수. 특히 꽈배기 무늬나 레이스 편물이 확 살아난다.",
-    "favorite": false
+    "sizes": "조립식 세트",
+    "favorite": true
   },
   {
-    "category": "부자재",
-    "name": "게이지 자 & 돗바늘 세트",
-    "brand": "기본 소품",
-    "sizes": "10cm 게이지 창, 돗바늘 3종",
-    "note": "스와치 낼 때와 실 정리(꼬리실 숨기기)할 때 매일 사용하는 도구.",
+    "category": "대바늘",
+    "name": "치아오구 스틸 컴플리트",
+    "brand": "치아오구 (ChiaoGoo)",
+    "sizes": "조립식 세트",
     "favorite": true
+  },
+  {
+    "category": "대바늘",
+    "name": "치아오구 스틸 블루 쇼티",
+    "brand": "치아오구 (ChiaoGoo)",
+    "sizes": "쇼티 세트",
+    "favorite": false
   }
 ]

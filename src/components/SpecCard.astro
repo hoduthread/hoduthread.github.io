@@ -68,7 +68,20 @@ const statusMeta = STATUS_META[data.status];
     <div>
       <dt class="text-xs text-ink-subtle">도안</dt>
       <dd class="mt-0.5 font-medium text-ink">
-        {data.pattern}
+        {
+          data.patternUrl ? (
+            <a
+              href={data.patternUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-terracotta underline decoration-terracotta/40 underline-offset-4 hover:decoration-terracotta"
+            >
+              {data.pattern} ↗
+            </a>
+          ) : (
+            data.pattern
+          )
+        }
         {data.patternDesigner && (
           <span class="text-xs font-normal text-ink-muted"> ({data.patternDesigner})</span>
         )}

@@ -1,8 +1,19 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import toolsData from '../data/tools.json';
+import rawToolsData from '../data/tools.json';
 import { normalizeSlug, sortProjects } from '../utils/knitting';
+
+interface ToolItem {
+  category: string;
+  name: string;
+  brand?: string;
+  sizes?: string;
+  note?: string;
+  favorite?: boolean;
+}
+
+const toolsData = rawToolsData as ToolItem[];
 
 const yarns = (await getCollection('yarns')).sort(
   (a, b) => b.data.addedAt.getTime() - a.data.addedAt.getTime()
@@ -59,7 +70,12 @@ function renderDots(score: number, max = 5) {
   <!-- Yarns Panel -->
   <section id="panel-yarns" class="space-y-6">
     {
-      renderedYarns.map(({ yarn, slug, Content, usedProjects }) => (
+      renderedYarns.length === 0 ? (
+        <div class="paper-card rounded-2xl p-10 text-center text-sm text-ink-muted">
+          아직 기록된 실 노트가 없습니다. 첫 실 후기를 채워보세요!
+        </div>
+      ) : (
+        renderedYarns.map(({ yarn, slug, Content, usedProjects }) => (
         <article id={`yarn-${slug}`} class="paper-card scroll-mt-24 rounded-2xl p-6 sm:p-7">
           <div class="flex flex-wrap items-start justify-between gap-4">
             <div class="flex items-start gap-3.5">
@@ -70,10 +86,23 @@ function renderDots(score: number, max = 5) {
               />
               <div>
                 <div class="text-xs font-medium text-ink-subtle">
-                  {yarn.data.brand} · {yarn.data.weight}
+                  {yarn.data.brand}{yarn.data.weight ? ` · ${yarn.data.weight}` : ''}
                 </div>
                 <h2 class="mt-0.5 font-editorial text-xl font-bold text-ink">
-                  {yarn.data.name}
+                  {
+                    yarn.data.productUrl ? (
+                      <a
+                        href={yarn.data.productUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="hover:text-terracotta hover:underline underline-offset-4"
+                      >
+                        {yarn.data.name} ↗
+                      </a>
+                    ) : (
+                      yarn.data.name
+                    )
+                  }
                 </h2>
               </div>
             </div>
@@ -100,33 +129,49 @@ function renderDots(score: number, max = 5) {
             </div>
             <div>
               <div class="text-ink-subtle">추천 바늘</div>
-              <div class="mt-1 font-medium text-ink">{yarn.data.recommendedNeedle}</div>
+              <div class="mt-1 font-medium text-ink">{yarn.data.recommendedNeedle ?? '—'}</div>
             </div>
             <div>
-              <div class="text-ink-subtle">부드러움 ({yarn.data.softness}/5)</div>
-              <div class="mt-1.5 flex items-center gap-1" aria-label={`부드러움 ${yarn.data.softness}점`}>
-                {renderDots(yarn.data.softness).map((filled) => (
-                  <span
-                    class:list={[
-                      'h-2 w-2 rounded-full',
-                      filled ? 'bg-sage' : 'bg-stitch',
-                    ]}
-                  />
-                ))}
+              <div class="text-ink-subtle">
+                부드러움{yarn.data.softness ? ` (${yarn.data.softness}/5)` : ''}
               </div>
+              {
+                yarn.data.softness ? (
+                  <div class="mt-1.5 flex items-center gap-1" aria-label={`부드러움 ${yarn.data.softness}점`}>
+                    {renderDots(yarn.data.softness).map((filled) => (
+                      <span
+                        class:list={[
+                          'h-2 w-2 rounded-full',
+                          filled ? 'bg-sage' : 'bg-stitch',
+                        ]}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <div class="mt-1 text-ink-subtle">—</div>
+                )
+              }
             </div>
             <div>
-              <div class="text-ink-subtle">보풀 정도 ({yarn.data.pilling}/5)</div>
-              <div class="mt-1.5 flex items-center gap-1" aria-label={`보풀 ${yarn.data.pilling}점`}>
-                {renderDots(yarn.data.pilling).map((filled) => (
-                  <span
-                    class:list={[
-                      'h-2 w-2 rounded-full',
-                      filled ? 'bg-terracotta' : 'bg-stitch',
-                    ]}
-                  />
-                ))}
+              <div class="text-ink-subtle">
+                보풀 / 날림{yarn.data.pilling ? ` (${yarn.data.pilling}/5)` : ''}
               </div>
+              {
+                yarn.data.pilling ? (
+                  <div class="mt-1.5 flex items-center gap-1" aria-label={`보풀 ${yarn.data.pilling}점`}>
+                    {renderDots(yarn.data.pilling).map((filled) => (
+                      <span
+                        class:list={[
+                          'h-2 w-2 rounded-full',
+                          filled ? 'bg-terracotta' : 'bg-stitch',
+                        ]}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <div class="mt-1 text-ink-subtle">—</div>
+                )
+              }
             </div>
           </div>
 
@@ -162,13 +207,19 @@ function renderDots(score: number, max = 5) {
           )}
         </article>
       ))
+      )
     }
   </section>
 
   <!-- Tools Panel -->
   <section id="panel-tools" class="hidden space-y-8">
     {
-      toolCategories.map((category) => {
+      toolCategories.length === 0 ? (
+        <div class="paper-card rounded-2xl p-10 text-center text-sm text-ink-muted">
+          아직 등록된 바늘·도구가 없습니다.
+        </div>
+      ) : (
+        toolCategories.map((category) => {
         const items = toolsData.filter((t) => t.category === category);
         return (
           <div>
@@ -178,7 +229,7 @@ function renderDots(score: number, max = 5) {
                 <div class="paper-card rounded-2xl p-5">
                   <div class="flex items-start justify-between gap-2">
                     <div>
-                      <div class="text-xs text-ink-subtle">{tool.brand}</div>
+                      {tool.brand && <div class="text-xs text-ink-subtle">{tool.brand}</div>}
                       <h3 class="mt-0.5 font-editorial text-base font-bold text-ink">
                         {tool.name}
                       </h3>
@@ -189,16 +240,21 @@ function renderDots(score: number, max = 5) {
                       </span>
                     )}
                   </div>
-                  <div class="mt-2 inline-block rounded bg-oat px-2 py-0.5 text-xs text-ink-muted">
-                    규격: {tool.sizes}
-                  </div>
-                  <p class="mt-3 text-xs leading-relaxed text-ink-muted">{tool.note}</p>
+                  {tool.sizes && (
+                    <div class="mt-2 inline-block rounded bg-oat px-2 py-0.5 text-xs text-ink-muted">
+                      규격: {tool.sizes}
+                    </div>
+                  )}
+                  {tool.note && (
+                    <p class="mt-3 text-xs leading-relaxed text-ink-muted">{tool.note}</p>
+                  )}
                 </div>
               ))}
             </div>
           </div>
         );
       })
+      )
     }
   </section>
 
