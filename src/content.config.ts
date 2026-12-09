@@ -17,6 +17,8 @@ const projects = defineCollection({
       patternUrl: z.string().url().optional(),
       needle: z.string(),
       gauge: z.string().optional(),
+      gaugeBeforeWash: z.string().optional(),
+      gaugePattern: z.string().optional(),
       yarnRef: z.string().optional(),
       yarnDetail: z.string(),
       yarnAmountBalls: z.number().min(0).default(0),
@@ -24,6 +26,17 @@ const projects = defineCollection({
       startedAt: z.coerce.date(),
       finishedAt: z.coerce.date().optional(),
       skills: z.array(z.string()).default([]),
+      workLog: z
+        .array(
+          z.object({
+            date: z.string(),
+            label: z.string().optional(),
+            progress: z.number().min(0).max(100).optional(),
+            text: z.string(),
+            milestone: z.boolean().default(false),
+          })
+        )
+        .default([]),
       cover: image().optional(),
       coverAlt: z.string().optional(),
       featured: z.boolean().default(false),

@@ -9,6 +9,9 @@ category: "의류"
 pattern: "콜리와 친구들 베스트"
 patternUrl: "https://yarn-a.com/product/detail.html?product_no=4455&cate_no=547&display_group=1"
 needle: "니트프로 진저 5.0mm, 치아오구 스틸 4.5mm"
+gauge: "세탁 후 최종 19코 × 26단"
+gaugeBeforeWash: "20코 × 26단"
+gaugePattern: "16.5코 × 22단"
 yarnRef: "knitt-cozy-wool"
 yarnDetail: "[대체실] 니뜨 코지울 — 인디블루(메인), 블랙·아이보리(배색)"
 yarnAmountBalls: 0
@@ -20,19 +23,44 @@ skills:
   - "3배색 뜨기"
   - "고무단 뜨기"
   - "진동 둘레"
+workLog:
+  - date: "12.02"
+    label: "스와치"
+    progress: 5
+    text: "코지울 5.0mm 스와치 뜨기 & 세탁 후 최종 게이지 확인, 도안 체크리스트 세팅 완료!"
+  - date: "12.03"
+    label: "1일 차"
+    progress: 20
+    text: "본판 첫 코 잡기 시작! 뒷판 쭉쭉 진행"
+  - date: "12.04"
+    label: "2일 차"
+    progress: 35
+    text: "뒷판 완성하고 양쪽 어깨랑 앞판까지 연결 진행"
+  - date: "12.05"
+    label: "3일 차"
+    progress: 45
+    text: "앞·뒤판 연결 완료, 드디어 원통뜨기 구간 돌입!"
+    milestone: true
+  - date: "12.06"
+    label: "4일 차"
+    progress: 55
+    text: "원통 몸통 차근차근 쌓아가는 중"
+  - date: "12.07"
+    label: "5일 차"
+    progress: 65
+    text: "원통 몸통 마무리 구간 돌파!"
+  - date: "12.08"
+    label: "6일 차"
+    progress: 80
+    text: "대망의 3배색단 완료!"
+    milestone: true
+  - date: "현재"
+    label: "5/6단계"
+    progress: 80
+    text: "총 6단계 중 5단계 — 고무단 뜨기 시작 🧶"
+    milestone: true
 featured: true
 ---
-
-## 작업 일지
-
-- **12월 2일 (`5%`)**: 코지울 스와치 뜨기 & 도안 체크리스트 세팅
-- **1일 차 · 12/3 (`20%`)**: 본판 첫 코 잡기 & 뒷판 진행
-- **2일 차 · 12/4 (`35%`)**: 뒷판 완성 + 양쪽 어깨 + 앞판
-- **3일 차 · 12/5 (`45%`)**: 앞·뒤 연결 & 원통뜨기 시작
-- **4일 차 · 12/6 (`55%`)**: 원통 몸통 진행 중
-- **5일 차 · 12/7 (`65%`)**: 원통 몸통 마무리 구간 돌파
-- **6일 차 · 12/8 (`80%`)**: 배색단 완료!
-- **현재 (`80%`)**: 총 6단계 중 5단계 — 고무단 뜨기 시작
 
 ## 과정 메모 & 소감
 

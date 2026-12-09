@@ -1,0 +1,129 @@
+---
+import { SITE } from '../data/site';
+
+export interface WorkLogItem {
+  date: string;
+  label?: string;
+  progress?: number;
+  text: string;
+  milestone?: boolean;
+}
+
+interface Props {
+  items: WorkLogItem[];
+}
+
+const { items } = Astro.props;
+---
+
+{
+  items.length > 0 && (
+    <section class="mt-9" aria-label="작업 스레드">
+      <div class="mb-5 flex items-end justify-between gap-3">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-widest text-terracotta">
+            Thread Log
+          </p>
+          <h2 class="mt-0.5 font-editorial text-2xl font-bold text-ink">
+            작업 스레드
+          </h2>
+        </div>
+        <span class="rounded-full border border-stitch bg-oat/70 px-3 py-1 text-xs text-ink-muted tabular-nums">
+          총 {items.length}개의 스레드
+        </span>
+      </div>
+
+      <div class="flex flex-col">
+        {items.map((item, idx) => {
+          const isLast = idx === items.length - 1;
+          const isHighlight = item.milestone || isLast;
+          return (
+            <div class="flex gap-3.5 sm:gap-4">
+              <!-- Left Thread Rail -->
+              <div class="flex w-8 shrink-0 flex-col items-center">
+                <div
+                  class:list={[
+                    'z-10 flex h-8 w-8 items-center justify-center rounded-full border text-xs transition-transform',
+                    isHighlight
+                      ? 'border-terracotta/50 bg-terracotta-soft text-terracotta shadow-xs'
+                      : 'border-stitch bg-paper text-ink-subtle',
+                  ]}
+                  aria-hidden="true"
+                >
+                  {isLast ? '🧶' : item.milestone ? '✦' : (
+                    <span class="h-2 w-2 rounded-full bg-stitch" />
+                  )}
+                </div>
+                {!isLast && (
+                  <div
+                    class="my-1 w-0 flex-1 border-l-2 border-dashed border-stitch"
+                    aria-hidden="true"
+                  />
+                )}
+              </div>
+
+              <!-- Right Thread Card -->
+              <div class:list={['min-w-0 flex-1', !isLast && 'pb-4']}>
+                <div
+                  class:list={[
+                    'rounded-2xl border px-4 py-3.5 transition-colors sm:px-5 sm:py-4',
+                    isHighlight
+                      ? 'border-terracotta/35 bg-paper shadow-xs'
+                      : 'border-stitch/90 bg-paper/90 hover:border-stitch',
+                  ]}
+                >
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                      <span class="font-semibold text-ink">@{SITE.author}</span>
+                      {item.label && (
+                        <span
+                          class:list={[
+                            'rounded-full px-2 py-0.5 text-[11px] font-medium',
+                            isHighlight
+                              ? 'bg-terracotta-soft text-terracotta'
+                              : 'bg-oat text-ink-muted',
+                          ]}
+                        >
+                          {item.label}
+                        </span>
+                      )}
+                      <span class="text-ink-subtle tabular-nums">· {item.date}</span>
+                    </div>
+
+                    {typeof item.progress === 'number' && (
+                      <div class="flex items-center gap-2">
+                        <div class="hidden h-1.5 w-14 overflow-hidden rounded-full bg-oat sm:block">
+                          <div
+                            class:list={[
+                              'h-full rounded-full',
+                              isLast ? 'bg-terracotta' : 'bg-ochre/80',
+                            ]}
+                            style={`width: ${item.progress}%`}
+                          />
+                        </div>
+                        <span
+                          class:list={[
+                            'rounded-md border px-1.5 py-0.5 text-[11px] font-semibold tabular-nums',
+                            isHighlight
+                              ? 'border-terracotta/30 bg-terracotta-soft/80 text-terracotta'
+                              : 'border-stitch bg-oat/80 text-ink-muted',
+                          ]}
+                        >
+                          {item.progress}%
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  <p class="mt-2 text-sm leading-relaxed text-ink">
+                    {item.text}
+                  </p>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  )
+}

@@ -116,11 +116,27 @@ const statusMeta = STATUS_META[data.status];
       </dd>
     </div>
 
-    <div>
+    <div class="sm:col-span-2">
       <dt class="text-xs text-ink-subtle">게이지 (10×10cm)</dt>
-      <dd class="mt-0.5 font-medium text-ink tabular-nums">
+      <dd class="mt-1 font-medium text-ink tabular-nums">
         {data.gauge ?? '미측정'}
       </dd>
+      {
+        (data.gaugeBeforeWash || data.gaugePattern) && (
+          <div class="mt-2 flex flex-wrap gap-2 text-xs text-ink-muted tabular-nums">
+            {data.gaugeBeforeWash && (
+              <span class="rounded-lg border border-stitch/80 bg-oat/70 px-2.5 py-1">
+                세탁 전: <strong class="font-medium text-ink">{data.gaugeBeforeWash}</strong>
+              </span>
+            )}
+            {data.gaugePattern && (
+              <span class="rounded-lg border border-stitch/80 bg-oat/70 px-2.5 py-1">
+                원작 도안 기준: <strong class="font-medium text-ink">{data.gaugePattern}</strong>
+              </span>
+            )}
+          </div>
+        )
+      }
     </div>
 
     <div>

@@ -11,7 +11,9 @@ pattern: "도안 이름"
 patternDesigner: "디자이너 이름 (선택)"
 # patternUrl: "https://..." # 도안 링크 (선택)
 needle: "예: 4.5mm, 5.0mm"
-gauge: "예: 18코 × 24단 (10cm)"
+gauge: "예: 세탁 후 19코 × 26단"
+# gaugeBeforeWash: "예: 20코 × 26단"
+# gaugePattern: "예: 16.5코 × 22단"
 yarnRef: "" # src/content/yarns/<slug>.md 와 연결할 파일명 (선택)
 yarnDetail: "예: 드롭스 네팔 오트밀 2볼"
 yarnAmountBalls: 2
@@ -19,6 +21,12 @@ difficulty: 2 # 1 ~ 5
 startedAt: 2026-12-09
 # finishedAt: 2026-12-20 # 완성 또는 종료 시 주석 해제
 skills: [] # 예: ["독일식 경사뜨기", "꽈배기 뜨기", "세탁 블로킹"]
+workLog:
+  - date: "12.09"
+    label: "1일 차"
+    progress: 10
+    text: "첫 코 잡기 시작!"
+    milestone: true
 # cover: "./cover.jpg" # 같은 폴더에 넣은 대표 사진 파일명
 coverAlt: "대표 사진 설명"
 featured: false

@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SpecCard from '../../components/SpecCard.astro';
+import WorkLogThread from '../../components/WorkLogThread.astro';
 import { normalizeSlug, sortProjects } from '../../utils/knitting';
 
 export async function getStaticPaths() {
@@ -85,6 +86,9 @@ const { data } = project;
         </section>
       )
     }
+
+    <!-- Work Log Thread -->
+    <WorkLogThread items={data.workLog} />
 
     <hr class="stitch-divider my-9" />
 
