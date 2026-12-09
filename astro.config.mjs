@@ -13,6 +13,7 @@ export default defineConfig({
     plugins: [/** @type {any} */ (tailwindcss())],
   },
   markdown: {
+    smartypants: false,
     remarkPlugins: [remarkCjkFriendly],
     shikiConfig: {
       theme: 'github-light',
