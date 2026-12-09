@@ -7,6 +7,8 @@ import {
   getDocs,
   getFirestore,
   increment,
+  limit,
+  orderBy,
   query,
   serverTimestamp,
   setDoc,
@@ -166,6 +168,7 @@ export async function likePost(postId: string): Promise<number> {
 
 export interface CommentItem {
   id: string;
+  postId: string;
   author: string;
   content: string;
   createdAt: Date;
@@ -182,6 +185,7 @@ export async function fetchComments(postId: string): Promise<CommentItem[]> {
     const ts = data.createdAt instanceof Timestamp ? data.createdAt.toDate() : new Date();
     return {
       id: d.id,
+      postId: String(data.postId ?? postId),
       author: String(data.author ?? '익명'),
       content: String(data.content ?? ''),
       createdAt: ts,
@@ -189,6 +193,29 @@ export async function fetchComments(postId: string): Promise<CommentItem[]> {
   });
 
   return items.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+}
+
+export async function fetchRecentComments(maxCount = 5): Promise<CommentItem[]> {
+  const db = getDb();
+  // 단일 필드(createdAt) 자동 인덱스 사용
+  const q = query(
+    collection(db, 'comments'),
+    orderBy('createdAt', 'desc'),
+    limit(maxCount)
+  );
+  const snap = await getDocs(q);
+
+  return snap.docs.map((d) => {
+    const data = d.data();
+    const ts = data.createdAt instanceof Timestamp ? data.createdAt.toDate() : new Date();
+    return {
+      id: d.id,
+      postId: String(data.postId ?? ''),
+      author: String(data.author ?? '익명'),
+      content: String(data.content ?? ''),
+      createdAt: ts,
+    };
+  });
 }
 
 const COOLDOWN_MS = 15_000;

@@ -1,0 +1,146 @@
+---
+export interface PostMeta {
+  title: string;
+  url: string;
+  type: '작품 로그' | '뜨개 일기';
+}
+
+interface Props {
+  postMap: Record<string, PostMeta>;
+  maxCount?: number;
+}
+
+const { postMap, maxCount = 5 } = Astro.props;
+---
+
+<section
+  id="recent-comments-section"
+  data-post-map={JSON.stringify(postMap)}
+  data-max-count={String(maxCount)}
+  class="mt-14"
+  aria-label="최근 댓글"
+>
+  <div class="mb-5 flex items-end justify-between gap-4">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-widest text-terracotta">
+        Recent Comments
+      </p>
+      <h2 class="mt-1 font-editorial text-2xl text-ink">최근 달린 댓글</h2>
+    </div>
+    <span class="text-xs text-ink-subtle">최신 {maxCount}개</span>
+  </div>
+
+  <div id="recent-comments-list" class="space-y-3" aria-live="polite">
+    <div class="paper-card rounded-2xl p-5 text-center text-xs text-ink-subtle">
+      최근 댓글을 불러오는 중...
+    </div>
+  </div>
+</section>
+
+<script>
+  import { fetchRecentComments, type CommentItem } from '../lib/firebase';
+
+  interface PostMeta {
+    title: string;
+    url: string;
+    type: string;
+  }
+
+  const section = document.getElementById('recent-comments-section');
+  const listEl = document.getElementById('recent-comments-list');
+
+  if (section && listEl) {
+    let postMap: Record<string, PostMeta> = {};
+    try {
+      postMap = JSON.parse(section.dataset.postMap || '{}');
+    } catch {
+      postMap = {};
+    }
+    const maxCount = Number(section.dataset.maxCount || 5);
+
+    function formatShortDate(date: Date): string {
+      return new Intl.DateTimeFormat('ko-KR', {
+        timeZone: 'Asia/Seoul',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      }).format(date);
+    }
+
+    function render(items: CommentItem[]) {
+      listEl!.innerHTML = '';
+
+      if (items.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'paper-card rounded-2xl p-6 text-center text-xs text-ink-muted';
+        empty.textContent = '아직 남겨진 댓글이 없습니다. 글에 첫 응원 댓글을 남겨보세요! 🧶';
+        listEl!.appendChild(empty);
+        return;
+      }
+
+      for (const item of items) {
+        const meta = postMap[item.postId];
+        const href = meta ? `${meta.url}#post-engagement` : '#';
+
+        const link = document.createElement('a');
+        link.href = href;
+        link.className =
+          'paper-card group block rounded-2xl px-5 py-4 transition-all hover:-translate-y-0.5 hover:border-terracotta/50 hover:shadow-sm';
+
+        const top = document.createElement('div');
+        top.className = 'flex flex-wrap items-center justify-between gap-2 text-xs';
+
+        const leftMeta = document.createElement('div');
+        leftMeta.className = 'flex items-center gap-2';
+
+        const authorEl = document.createElement('span');
+        authorEl.className = 'font-semibold text-ink';
+        authorEl.textContent = item.author;
+
+        const dateEl = document.createElement('time');
+        dateEl.className = 'text-[11px] text-ink-subtle tabular-nums';
+        dateEl.textContent = formatShortDate(item.createdAt);
+
+        leftMeta.append(authorEl, dateEl);
+        top.appendChild(leftMeta);
+
+        if (meta) {
+          const typeBadge = document.createElement('span');
+          typeBadge.className =
+            'rounded-full bg-oat px-2.5 py-0.5 text-[11px] text-ink-muted';
+          typeBadge.textContent = meta.type;
+          top.appendChild(typeBadge);
+        }
+
+        const contentEl = document.createElement('p');
+        contentEl.className =
+          'mt-2 line-clamp-2 text-sm leading-relaxed text-ink-muted';
+        contentEl.textContent = item.content;
+
+        link.append(top, contentEl);
+
+        if (meta) {
+          const postTitleEl = document.createElement('div');
+          postTitleEl.className =
+            'mt-2.5 truncate border-t border-dashed border-stitch pt-2 text-[11px] text-ink-subtle group-hover:text-terracotta';
+          postTitleEl.textContent = `↳ ${meta.title}`;
+          link.appendChild(postTitleEl);
+        }
+
+        listEl!.appendChild(link);
+      }
+    }
+
+    fetchRecentComments(maxCount)
+      .then(render)
+      .catch(() => {
+        listEl.innerHTML = '';
+        const err = document.createElement('div');
+        err.className = 'paper-card rounded-2xl p-5 text-center text-xs text-ink-muted';
+        err.textContent = '최근 댓글을 불러오지 못했습니다.';
+        listEl.appendChild(err);
+      });
+  }
+</script>

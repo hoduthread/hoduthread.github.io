@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import WipWidget from '../components/WipWidget.astro';
+import RecentComments, { type PostMeta } from '../components/RecentComments.astro';
 import { SITE } from '../data/site';
 import {
   computeGrowthStats,
@@ -14,9 +15,28 @@ import {
 
 const allProjects = sortProjects(await getCollection('projects'));
 const allYarns = await getCollection('yarns');
-const recentDiary = (await getCollection('diary'))
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
-  .slice(0, 3);
+const allDiary = (await getCollection('diary')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+const recentDiary = allDiary.slice(0, 3);
+
+const postMap: Record<string, PostMeta> = {};
+for (const p of allProjects) {
+  const slug = normalizeSlug(p.id);
+  postMap[`projects__${slug}`] = {
+    title: p.data.title,
+    url: `/projects/${slug}`,
+    type: '작품 로그',
+  };
+}
+for (const d of allDiary) {
+  const slug = normalizeSlug(d.id);
+  postMap[`diary__${slug}`] = {
+    title: d.data.title,
+    url: `/diary/${slug}`,
+    type: '뜨개 일기',
+  };
+}
 
 const wipProjects = allProjects.filter((p) => p.data.status === 'wip');
 const recentProjects = allProjects.slice(0, 4);
@@ -179,4 +199,7 @@ const knittingDays = getKnittingDays(SITE.knittingStartDate);
       </section>
     )
   }
+
+  <!-- Recent Comments -->
+  <RecentComments postMap={postMap} maxCount={5} />
 </BaseLayout>
