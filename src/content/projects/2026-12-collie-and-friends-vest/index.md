@@ -1,9 +1,9 @@
 ---
 title: "콜리와 친구들 베스트"
-summary: "첫 의류이자 첫 3배색 도전작! 총 6단계 중 5단계 고무단 구간을 순항 중이다."
+summary: "첫 의류이자 첫 3배색 도전작! 목 고무단 코막음까지 마치고 이제 마지막 구간만 남았다."
 status: "wip"
-progress: 85
-currentStep: "총 6단계 중 5단계 — 고무단 뜨는 중"
+progress: 90
+currentStep: "목 고무단 & 코막음 완료 — 마지막 단계 진입"
 craft: "대바늘"
 category: "의류"
 pattern: "콜리와 친구들 베스트"
@@ -57,6 +57,10 @@ workLog:
     label: "7일 차"
     progress: 85
     text: "총 6단계 중 5단계 — 고무단 쭉쭉 진행 중! 생각보다 가로로 잘 늘어나서 신기했다 🧶"
+  - date: "12.10"
+    label: "8일 차"
+    progress: 90
+    text: "목 고무단 & 코막음까지 완료! 쇼티 바늘이 생각보다 안 불편해서 신나게 떴는데, 코막기 할 때부터 손이 너무 아파왔다... ㅠㅠ ㅋㅋ"
     milestone: true
 featured: true
 ---
