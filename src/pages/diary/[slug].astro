@@ -107,7 +107,7 @@ const postId = `diary__${normalizeSlug(entry.id)}`;
             class="paper-card group rounded-2xl p-4 transition-colors hover:border-terracotta/50"
           >
             <div class="text-[11px] text-ink-subtle">← 이전 일기</div>
-            <div class="mt-1 font-editorial text-sm text-ink group-hover:text-terracotta">
+            <div class="mt-1 text-sm font-medium text-ink group-hover:text-terracotta">
               {prevEntry.data.title}
             </div>
           </a>
@@ -122,7 +122,7 @@ const postId = `diary__${normalizeSlug(entry.id)}`;
             class="paper-card group rounded-2xl p-4 text-right transition-colors hover:border-terracotta/50"
           >
             <div class="text-[11px] text-ink-subtle">다음 일기 →</div>
-            <div class="mt-1 font-editorial text-sm text-ink group-hover:text-terracotta">
+            <div class="mt-1 text-sm font-medium text-ink group-hover:text-terracotta">
               {nextEntry.data.title}
             </div>
           </a>

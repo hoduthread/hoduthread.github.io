@@ -62,16 +62,22 @@
     background-position: 0 0, 14px 14px;
   }
 
-  h1, h2, h3, .font-editorial {
+  h1, h2, .font-editorial {
     font-family: var(--font-serif);
+    letter-spacing: 0em;
+  }
+
+  h3, h4 {
+    font-family: var(--font-sans);
     letter-spacing: 0em;
   }
 }
 
-/* 코트라 희망체(단일 400 웨이트) 브라우저 임의 굵게 렌더링(faux-bold) 방지 */
+/* 코트라 희망체 / 보드마카 제목(단일 400 웨이트) 브라우저 임의 굵게 렌더링(faux-bold) 방지 */
 h1,
 h2,
 h3,
+h4,
 .font-editorial,
 .prose-knitting h1,
 .prose-knitting h2,
@@ -115,10 +121,15 @@ h3,
   --tw-prose-td-borders: var(--color-oat-dark);
 }
 
-.prose-knitting h2,
-.prose-knitting h3 {
+.prose-knitting h2 {
   font-family: var(--font-serif);
+  font-size: 1.5rem;
   margin-top: 2rem;
+}
+
+.prose-knitting h3 {
+  font-family: var(--font-sans);
+  margin-top: 1.5rem;
 }
 
 .prose-knitting img {

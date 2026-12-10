@@ -26,7 +26,7 @@ const knittingDays = getKnittingDays(SITE.knittingStartDate);
     </header>
 
     <section class="paper-card rounded-3xl p-7 sm:p-9">
-      <p class="font-editorial text-xl leading-relaxed text-ink">
+      <p class="font-editorial text-2xl leading-relaxed text-ink">
         “다시 시작하니 내가 왜 10년 동안 이걸 안 했을까 싶을 정도로 재밌습니다.”
       </p>
 
@@ -48,19 +48,19 @@ const knittingDays = getKnittingDays(SITE.knittingStartDate);
       <div class="grid grid-cols-3 gap-3 text-center text-xs">
         <div class="rounded-xl bg-oat/70 p-3">
           <div class="text-ink-subtle">총 작품 기록</div>
-          <div class="mt-1 font-editorial text-xl font-bold text-ink tabular-nums">
+          <div class="mt-1 font-editorial text-2xl text-ink tabular-nums">
             {stats.totalProjects}
           </div>
         </div>
         <div class="rounded-xl bg-oat/70 p-3">
           <div class="text-ink-subtle">기록한 실</div>
-          <div class="mt-1 font-editorial text-xl font-bold text-sage tabular-nums">
+          <div class="mt-1 font-editorial text-2xl text-sage tabular-nums">
             {stats.yarnsCount}
           </div>
         </div>
         <div class="rounded-xl bg-oat/70 p-3">
           <div class="text-ink-subtle">누적 사용 실</div>
-          <div class="mt-1 font-editorial text-xl font-bold text-terracotta tabular-nums">
+          <div class="mt-1 font-editorial text-2xl text-terracotta tabular-nums">
             {stats.totalBalls}볼
           </div>
         </div>
@@ -94,7 +94,7 @@ const knittingDays = getKnittingDays(SITE.knittingStartDate);
                         {STATUS_META[project.data.status].label}
                       </span>
                     </div>
-                    <div class="mt-1.5 font-editorial text-base font-bold text-ink group-hover:text-terracotta">
+                    <div class="mt-1.5 text-base font-semibold text-ink group-hover:text-terracotta">
                       {project.data.title}
                     </div>
                     <div class="mt-0.5 text-xs text-ink-muted">
