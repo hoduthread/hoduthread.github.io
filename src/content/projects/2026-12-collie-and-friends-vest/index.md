@@ -1,9 +1,9 @@
 ---
 title: "콜리와 친구들 베스트"
-summary: "첫 의류이자 첫 3배색 도전작! 목 고무단 코막음까지 마치고 이제 마지막 구간만 남았다."
-status: "wip"
-progress: 90
-currentStep: "목 고무단 & 코막음 완료 — 마지막 단계 진입"
+summary: "첫 의류이자 첫 3배색 도전작 완성! 세탁과 블로킹까지 마쳤다."
+status: "completed"
+progress: 100
+currentStep: "세탁 및 블로킹 완료"
 craft: "대바늘"
 category: "의류"
 pattern: "콜리와 친구들 베스트"
@@ -16,6 +16,7 @@ yarnDetail: "[대체실] 니뜨 코지울 — 인디블루(메인), 블랙·아�
 yarnAmountBalls: 0
 difficulty: 3
 startedAt: 2026-12-02
+finishedAt: 2026-12-11
 skills:
   - "메리야스 뜨기"
   - "원통 뜨기"
@@ -61,6 +62,11 @@ workLog:
     label: "8일 차"
     progress: 90
     text: "목 고무단 & 코막음까지 완료! 쇼티 바늘이 생각보다 안 불편해서 신나게 떴는데, 코막기 할 때부터 손이 너무 아파왔다... ㅠㅠ ㅋㅋ"
+    milestone: true
+  - date: "12.11"
+    label: "9일 차"
+    progress: 100
+    text: "오후 5시 30분 뜨기 완료! 세탁하고 블로킹까지 해놨다 🎉 내일 실 정리 끝내고 완성 사진 올릴 예정!"
     milestone: true
 featured: true
 ---
