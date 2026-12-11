@@ -1,0 +1,543 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+import {
+  normalizeSlug,
+  resolveWorkLogDate,
+  toIsoDateKey,
+} from '../utils/knitting';
+
+export interface CalendarEvent {
+  date: string; // YYYY-MM-DD
+  kind: 'worklog' | 'completed' | 'diary' | 'milestone';
+  shortLabel: string;
+  title: string;
+  detail?: string;
+  progress?: number;
+  url?: string;
+}
+
+const projects = await getCollection('projects');
+const diaryEntries = await getCollection('diary');
+
+const events: CalendarEvent[] = [];
+
+// 1. 뜨개 시작 기념일
+events.push({
+  date: SITE.crochetStartDate,
+  kind: 'milestone',
+  shortLabel: '코바늘 시작',
+  title: '코바늘 다시 시작한 날 🧶',
+  detail: '하치와레 옷을 뜨며 다시 뜨개질에 빠져든 날!',
+  url: '/about',
+});
+
+events.push({
+  date: SITE.knittingStartDate,
+  kind: 'milestone',
+  shortLabel: '대바늘 입문',
+  title: '대바늘 입문한 날 🪡',
+  detail: '코바늘에서 대바늘의 세계로 넘어온 날!',
+  url: '/about',
+});
+
+// 2. 작품 작업 스레드 및 완성/시작일
+for (const project of projects) {
+  const slug = normalizeSlug(project.id);
+  const url = `/projects/${slug}`;
+  const loggedDates = new Set<string>();
+
+  for (const log of project.data.workLog) {
+    const isoDate = resolveWorkLogDate(log.date, project.data.startedAt);
+    if (!isoDate) continue;
+    loggedDates.add(isoDate);
+
+    const isDoneEntry = log.progress === 100 || project.data.finishedAt && isoDate === toIsoDateKey(project.data.finishedAt);
+
+    events.push({
+      date: isoDate,
+      kind: isDoneEntry ? 'completed' : 'worklog',
+      shortLabel: isDoneEntry
+        ? `완성 · ${project.data.title}`
+        : `${log.label ? `${log.label} ` : ''}${project.data.title}`,
+      title: `${project.data.title}${log.label ? ` (${log.label})` : ''}`,
+      detail: log.text,
+      progress: log.progress,
+      url,
+    });
+  }
+
+  const startIso = toIsoDateKey(project.data.startedAt);
+  if (!loggedDates.has(startIso)) {
+    events.push({
+      date: startIso,
+      kind: 'worklog',
+      shortLabel: `시작 · ${project.data.title}`,
+      title: `${project.data.title} 시작`,
+      detail: project.data.summary,
+      url,
+    });
+  }
+
+  if (project.data.finishedAt && project.data.status === 'completed') {
+    const finishIso = toIsoDateKey(project.data.finishedAt);
+    if (!loggedDates.has(finishIso)) {
+      events.push({
+        date: finishIso,
+        kind: 'completed',
+        shortLabel: `완성 · ${project.data.title}`,
+        title: `${project.data.title} 완성!`,
+        detail: project.data.summary,
+        progress: 100,
+        url,
+      });
+    }
+  }
+}
+
+// 3. 뜨개 일기
+for (const entry of diaryEntries) {
+  const slug = normalizeSlug(entry.id);
+  events.push({
+    date: toIsoDateKey(entry.data.date),
+    kind: 'diary',
+    shortLabel: `일기 · ${entry.data.title}`,
+    title: entry.data.title,
+    detail: entry.data.summary,
+    url: `/diary/${slug}`,
+  });
+}
+
+// 날짜순 정렬
+events.sort((a, b) => a.date.localeCompare(b.date));
+
+// 초기 표시 월: 가장 최근 기록이 있는 월 (없으면 현재 월)
+const latestDate = events.length > 0 ? events[events.length - 1].date : toIsoDateKey(new Date());
+const initialYear = Number(latestDate.slice(0, 4));
+const initialMonth = Number(latestDate.slice(5, 7)); // 1~12
+---
+
+<BaseLayout
+  title="뜨개 캘린더"
+  description="날짜별로 어떤 뜨개질과 기록을 남겼는지 한눈에 보는 월간 뜨개 캘린더"
+>
+  <header class="mb-8">
+    <p class="text-xs font-semibold uppercase tracking-widest text-terracotta">Knitting Calendar</p>
+    <h1 class="mt-1 font-editorial text-3xl text-ink">뜨개 캘린더</h1>
+    <p class="mt-2 text-sm text-ink-muted">
+      작품 작업 스레드, 완성일, 뜨개 일기를 달력에 자동으로 모아 보여줍니다. 날짜를 눌러 그날의 기록을 확인해 보세요.
+    </p>
+  </header>
+
+  <section
+    id="knitting-calendar-app"
+    data-events={JSON.stringify(events)}
+    data-initial-year={String(initialYear)}
+    data-initial-month={String(initialMonth)}
+    class="space-y-6"
+  >
+    <!-- Month Control + Monthly Stats -->
+    <div class="paper-card rounded-3xl p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button
+            id="cal-prev-btn"
+            type="button"
+            class="flex h-9 w-9 items-center justify-center rounded-full border border-stitch bg-linen text-sm text-ink transition-colors hover:bg-oat"
+            aria-label="이전 달"
+          >
+            ◀
+          </button>
+          <h2 id="cal-month-title" class="font-editorial text-2xl text-ink tabular-nums sm:text-3xl">
+            {initialYear}년 {initialMonth}월
+          </h2>
+          <button
+            id="cal-next-btn"
+            type="button"
+            class="flex h-9 w-9 items-center justify-center rounded-full border border-stitch bg-linen text-sm text-ink transition-colors hover:bg-oat"
+            aria-label="다음 달"
+          >
+            ▶
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="rounded-full bg-oat px-3 py-1 text-ink-muted tabular-nums">
+            이달의 뜨개 <strong id="cal-stat-days" class="font-medium text-ink">0</strong>일
+          </span>
+          <span class="rounded-full bg-oat px-3 py-1 text-ink-muted tabular-nums">
+            기록 <strong id="cal-stat-events" class="font-medium text-terracotta">0</strong>건
+          </span>
+          <button
+            id="cal-latest-btn"
+            type="button"
+            class="rounded-full border border-stitch bg-paper px-3 py-1 text-ink-muted transition-colors hover:border-terracotta/50 hover:text-terracotta"
+          >
+            최근 기록 월
+          </button>
+        </div>
+      </div>
+
+      <!-- Legend -->
+      <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-dashed border-stitch pt-3 text-[11px] text-ink-muted">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-2 w-2 rounded-full bg-terracotta"></span> 작업 스레드
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-2 w-2 rounded-full bg-sage"></span> 작품 완성
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-2 w-2 rounded-full bg-ochre"></span> 뜨개 일기
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-2 w-2 rounded-full bg-slate-yarn"></span> 기념일
+        </span>
+      </div>
+
+      <!-- Weekday Headers -->
+      <div class="mt-5 grid grid-cols-7 gap-1.5 text-center text-xs text-ink-subtle sm:gap-2">
+        <div class="py-1 text-terracotta/80">일</div>
+        <div class="py-1">월</div>
+        <div class="py-1">화</div>
+        <div class="py-1">수</div>
+        <div class="py-1">목</div>
+        <div class="py-1">금</div>
+        <div class="py-1 text-sage">토</div>
+      </div>
+
+      <!-- Calendar Grid -->
+      <div id="cal-grid" class="mt-1.5 grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+    </div>
+
+    <!-- Selected Day Detail -->
+    <section id="cal-day-detail" class="paper-card rounded-3xl p-5 sm:p-6" aria-live="polite">
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="cal-day-title" class="text-base text-ink tabular-nums">
+          날짜를 선택해 보세요
+        </h3>
+        <button
+          id="cal-show-all-btn"
+          type="button"
+          class="hidden text-xs text-terracotta hover:underline"
+        >
+          이달 전체 보기
+        </button>
+      </div>
+      <div id="cal-day-list" class="mt-4 space-y-3"></div>
+    </section>
+  </section>
+
+  <script>
+    interface CalendarEvent {
+      date: string;
+      kind: 'worklog' | 'completed' | 'diary' | 'milestone';
+      shortLabel: string;
+      title: string;
+      detail?: string;
+      progress?: number;
+      url?: string;
+    }
+
+    const app = document.getElementById('knitting-calendar-app');
+    const titleEl = document.getElementById('cal-month-title');
+    const gridEl = document.getElementById('cal-grid');
+    const statDaysEl = document.getElementById('cal-stat-days');
+    const statEventsEl = document.getElementById('cal-stat-events');
+    const dayTitleEl = document.getElementById('cal-day-title');
+    const dayListEl = document.getElementById('cal-day-list');
+    const showAllBtn = document.getElementById('cal-show-all-btn');
+    const prevBtn = document.getElementById('cal-prev-btn');
+    const nextBtn = document.getElementById('cal-next-btn');
+    const latestBtn = document.getElementById('cal-latest-btn');
+
+    if (app && gridEl && dayListEl) {
+      const events: CalendarEvent[] = JSON.parse(app.dataset.events || '[]');
+      const latestYear = Number(app.dataset.initialYear);
+      const latestMonth = Number(app.dataset.initialMonth);
+
+      let currentYear = latestYear;
+      let currentMonth = latestMonth; // 1~12
+      let selectedDate: string | null = null;
+
+      // 날짜별 그룹화
+      const eventsByDate = new Map<string, CalendarEvent[]>();
+      for (const ev of events) {
+        const list = eventsByDate.get(ev.date) ?? [];
+        list.push(ev);
+        eventsByDate.set(ev.date, list);
+      }
+
+      const KIND_STYLES: Record<
+        CalendarEvent['kind'],
+        { dot: string; pill: string; badge: string; label: string }
+      > = {
+        worklog: {
+          dot: 'bg-terracotta',
+          pill: 'bg-terracotta-soft/90 text-terracotta border-terracotta/25',
+          badge: 'bg-terracotta-soft text-terracotta border-terracotta/25',
+          label: '작업 스레드',
+        },
+        completed: {
+          dot: 'bg-sage',
+          pill: 'bg-sage-soft text-sage border-sage/30',
+          badge: 'bg-sage-soft text-sage border-sage/30',
+          label: '작품 완성',
+        },
+        diary: {
+          dot: 'bg-ochre',
+          pill: 'bg-ochre-soft text-ochre border-ochre/30',
+          badge: 'bg-ochre-soft text-ochre border-ochre/30',
+          label: '뜨개 일기',
+        },
+        milestone: {
+          dot: 'bg-slate-yarn',
+          pill: 'bg-slate-soft text-slate-yarn border-slate-yarn/25',
+          badge: 'bg-slate-soft text-slate-yarn border-slate-yarn/25',
+          label: '기념일',
+        },
+      };
+
+      const todayParts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Seoul',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).formatToParts(new Date());
+      const todayIso = `${todayParts.find((p) => p.type === 'year')?.value}-${todayParts.find((p) => p.type === 'month')?.value}-${todayParts.find((p) => p.type === 'day')?.value}`;
+
+      function pad2(n: number): string {
+        return String(n).padStart(2, '0');
+      }
+
+      function formatDisplayDate(iso: string): string {
+        const [y, m, d] = iso.split('-');
+        return `${y}년 ${Number(m)}월 ${Number(d)}일`;
+      }
+
+      function renderDetailList() {
+        const monthPrefix = `${currentYear}-${pad2(currentMonth)}-`;
+        const list = selectedDate
+          ? eventsByDate.get(selectedDate) ?? []
+          : events.filter((e) => e.date.startsWith(monthPrefix)).reverse();
+
+        if (dayTitleEl) {
+          dayTitleEl.textContent = selectedDate
+            ? `${formatDisplayDate(selectedDate)} 기록 (${list.length}건)`
+            : `${currentYear}년 ${currentMonth}월 전체 기록 (${list.length}건)`;
+        }
+
+        showAllBtn?.classList.toggle('hidden', !selectedDate);
+
+        dayListEl!.innerHTML = '';
+
+        if (list.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'rounded-2xl bg-oat/55 p-6 text-center text-xs text-ink-muted';
+          empty.textContent = selectedDate
+            ? '이 날은 남겨진 뜨개 기록이 없습니다.'
+            : '이 달에는 아직 남겨진 뜨개 기록이 없습니다.';
+          dayListEl!.appendChild(empty);
+          return;
+        }
+
+        for (const ev of list) {
+          const style = KIND_STYLES[ev.kind];
+          const wrapper = ev.url ? document.createElement('a') : document.createElement('div');
+          if (ev.url && wrapper instanceof HTMLAnchorElement) {
+            wrapper.href = ev.url;
+          }
+          wrapper.className =
+            'group block rounded-2xl border border-stitch/90 bg-linen/60 px-4 py-3.5 transition-colors hover:border-terracotta/50 hover:bg-paper';
+
+          const top = document.createElement('div');
+          top.className = 'flex flex-wrap items-center justify-between gap-2 text-xs';
+
+          const left = document.createElement('div');
+          left.className = 'flex flex-wrap items-center gap-2';
+
+          const badge = document.createElement('span');
+          badge.className = `rounded-full border px-2.5 py-0.5 text-[11px] ${style.badge}`;
+          badge.textContent = style.label;
+
+          const dateSpan = document.createElement('span');
+          dateSpan.className = 'text-[11px] text-ink-subtle tabular-nums';
+          dateSpan.textContent = ev.date.replaceAll('-', '.');
+
+          left.append(badge, dateSpan);
+          top.appendChild(left);
+
+          if (typeof ev.progress === 'number') {
+            const prog = document.createElement('span');
+            prog.className =
+              'rounded-md border border-stitch bg-paper px-1.5 py-0.5 text-[11px] text-ink-muted tabular-nums';
+            prog.textContent = `${ev.progress}%`;
+            top.appendChild(prog);
+          }
+
+          const title = document.createElement('div');
+          title.className = 'mt-2 text-sm text-ink group-hover:text-terracotta';
+          title.textContent = ev.title;
+
+          wrapper.append(top, title);
+
+          if (ev.detail) {
+            const detail = document.createElement('p');
+            detail.className = 'mt-1 text-xs leading-relaxed text-ink-muted';
+            detail.textContent = ev.detail;
+            wrapper.appendChild(detail);
+          }
+
+          dayListEl!.appendChild(wrapper);
+        }
+      }
+
+      function renderCalendar() {
+        if (titleEl) {
+          titleEl.textContent = `${currentYear}년 ${currentMonth}월`;
+        }
+
+        const monthPrefix = `${currentYear}-${pad2(currentMonth)}-`;
+        const monthEvents = events.filter((e) => e.date.startsWith(monthPrefix));
+        const activeDays = new Set(monthEvents.map((e) => e.date));
+
+        if (statDaysEl) statDaysEl.textContent = String(activeDays.size);
+        if (statEventsEl) statEventsEl.textContent = String(monthEvents.length);
+
+        const firstDayWeekday = new Date(currentYear, currentMonth - 1, 1).getDay();
+        const daysInMonth = new Date(currentYear, currentMonth, 0).getDate();
+
+        gridEl!.innerHTML = '';
+
+        // 앞쪽 빈 칸
+        for (let i = 0; i < firstDayWeekday; i++) {
+          const blank = document.createElement('div');
+          blank.className = 'min-h-[60px] rounded-xl bg-oat/25 sm:min-h-[96px]';
+          gridEl!.appendChild(blank);
+        }
+
+        // 날짜 칸
+        for (let day = 1; day <= daysInMonth; day++) {
+          const iso = `${currentYear}-${pad2(currentMonth)}-${pad2(day)}`;
+          const dayEvents = eventsByDate.get(iso) ?? [];
+          const hasEvents = dayEvents.length > 0;
+          const isSelected = selectedDate === iso;
+          const isToday = iso === todayIso;
+          const weekday = (firstDayWeekday + day - 1) % 7;
+
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.className = [
+            'flex min-h-[60px] flex-col items-start justify-start rounded-xl border p-1.5 text-left transition-all sm:min-h-[96px] sm:p-2',
+            isSelected
+              ? 'border-terracotta bg-terracotta-soft/40 ring-1 ring-terracotta/40'
+              : hasEvents
+                ? 'border-stitch bg-linen/80 hover:border-terracotta/50 hover:bg-paper'
+                : 'border-stitch/50 bg-paper/60 hover:border-stitch',
+          ].join(' ');
+
+          // 상단 날짜 숫자
+          const header = document.createElement('div');
+          header.className = 'flex w-full items-center justify-between gap-1';
+
+          const num = document.createElement('span');
+          num.className = [
+            'inline-flex h-5 w-5 items-center justify-center rounded-full text-xs tabular-nums sm:h-6 sm:w-6',
+            isToday
+              ? 'bg-terracotta text-paper'
+              : weekday === 0
+                ? 'text-terracotta/85'
+                : weekday === 6
+                  ? 'text-sage'
+                  : 'text-ink',
+          ].join(' ');
+          num.textContent = String(day);
+
+          header.appendChild(num);
+
+          if (dayEvents.length > 1) {
+            const count = document.createElement('span');
+            count.className = 'text-[10px] text-ink-subtle tabular-nums';
+            count.textContent = `+${dayEvents.length}`;
+            header.appendChild(count);
+          }
+
+          cell.appendChild(header);
+
+          if (hasEvents) {
+            // 모바일: 컬러 점 표시
+            const dots = document.createElement('div');
+            dots.className = 'mt-1.5 flex flex-wrap gap-1 sm:hidden';
+            for (const ev of dayEvents.slice(0, 4)) {
+              const dot = document.createElement('span');
+              dot.className = `h-1.5 w-1.5 rounded-full ${KIND_STYLES[ev.kind].dot}`;
+              dots.appendChild(dot);
+            }
+            cell.appendChild(dots);
+
+            // 데스크톱: 한눈에 보이는 미니 라벨 칩 (최대 2개 + 추가 건수)
+            const pills = document.createElement('div');
+            pills.className = 'mt-1.5 hidden w-full flex-col gap-1 sm:flex';
+            for (const ev of dayEvents.slice(0, 2)) {
+              const pill = document.createElement('div');
+              pill.className = `w-full truncate rounded-md border px-1.5 py-0.5 text-[10px] leading-tight ${KIND_STYLES[ev.kind].pill}`;
+              pill.textContent = ev.shortLabel;
+              pill.title = `${ev.title}${ev.detail ? ` — ${ev.detail}` : ''}`;
+              pills.appendChild(pill);
+            }
+            if (dayEvents.length > 2) {
+              const more = document.createElement('div');
+              more.className = 'px-1 text-[10px] text-ink-subtle';
+              more.textContent = `외 ${dayEvents.length - 2}건`;
+              pills.appendChild(more);
+            }
+            cell.appendChild(pills);
+          }
+
+          cell.addEventListener('click', () => {
+            selectedDate = selectedDate === iso ? null : iso;
+            renderCalendar();
+          });
+
+          gridEl!.appendChild(cell);
+        }
+
+        renderDetailList();
+      }
+
+      prevBtn?.addEventListener('click', () => {
+        selectedDate = null;
+        currentMonth--;
+        if (currentMonth < 1) {
+          currentMonth = 12;
+          currentYear--;
+        }
+        renderCalendar();
+      });
+
+      nextBtn?.addEventListener('click', () => {
+        selectedDate = null;
+        currentMonth++;
+        if (currentMonth > 12) {
+          currentMonth = 1;
+          currentYear++;
+        }
+        renderCalendar();
+      });
+
+      latestBtn?.addEventListener('click', () => {
+        selectedDate = null;
+        currentYear = latestYear;
+        currentMonth = latestMonth;
+        renderCalendar();
+      });
+
+      showAllBtn?.addEventListener('click', () => {
+        selectedDate = null;
+        renderCalendar();
+      });
+
+      renderCalendar();
+    }
+  </script>
+</BaseLayout>

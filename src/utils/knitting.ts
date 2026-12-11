@@ -41,6 +41,38 @@ export function formatDate(date: Date): string {
   return `${y}.${m}.${d}`;
 }
 
+export function toIsoDateKey(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function resolveWorkLogDate(dateStr: string, baseDate: Date): string | null {
+  const cleaned = dateStr.trim();
+
+  // YYYY.MM.DD or YYYY-MM-DD or YYYY/MM/DD
+  const fullMatch = cleaned.match(/^(\d{4})[.\-/](\d{1,2})[.\-/](\d{1,2})$/);
+  if (fullMatch) {
+    const [, y, m, d] = fullMatch;
+    return `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+  }
+
+  // MM.DD or MM-DD or MM/DD (연말→연초 넘어가는 작품 자동 보정)
+  const shortMatch = cleaned.match(/^(\d{1,2})[.\-/](\d{1,2})$/);
+  if (shortMatch) {
+    const month = Number(shortMatch[1]);
+    const day = Number(shortMatch[2]);
+    if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+    const baseYear = baseDate.getFullYear();
+    const baseMonth = baseDate.getMonth() + 1;
+    const year = month < baseMonth ? baseYear + 1 : baseYear;
+    return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  }
+
+  return null;
+}
+
 export function formatPeriod(start: Date, end?: Date): string {
   if (!end) return `${formatDate(start)} ~ 진행 중`;
   return `${formatDate(start)} ~ ${formatDate(end)}`;
