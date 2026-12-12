@@ -9,8 +9,9 @@ category: "의류"
 pattern: "루루 슬립오버"
 patternDesigner: "쁘띠니트"
 patternUrl: "https://knit-to-wear.com/product/%EB%A3%A8%EB%A3%A8%EC%8A%AC%EB%A6%BD%EC%98%A4%EB%B2%84-lulu-slipover"
-needle: "기록 예정"
-yarnDetail: "기록 예정"
+needle: "치아오구 스틸 4.0mm"
+yarnRef: "kit-couture-highland-wool"
+yarnDetail: "Kit Couture Highland Wool — 스카이블루"
 yarnAmountBalls: 0
 difficulty: 3
 startedAt: 2026-12-12
