@@ -1,0 +1,32 @@
+---
+title: "루루 슬립오버"
+summary: "컨티넨털 뜨기로 정착하고 처음 시작하는 쁘띠니트 슬립오버!"
+status: "wip"
+progress: 5
+currentStep: "캐스트온 완료!"
+craft: "대바늘"
+category: "의류"
+pattern: "루루 슬립오버"
+patternDesigner: "쁘띠니트"
+patternUrl: "https://knit-to-wear.com/product/%EB%A3%A8%EB%A3%A8%EC%8A%AC%EB%A6%BD%EC%98%A4%EB%B2%84-lulu-slipover"
+needle: "기록 예정"
+yarnDetail: "기록 예정"
+yarnAmountBalls: 0
+difficulty: 3
+startedAt: 2026-12-12
+skills:
+  - "컨티넨털 뜨기"
+  - "캐스트온"
+workLog:
+  - date: "12.12"
+    label: "1일 차"
+    progress: 5
+    text: "루루 슬립오버 캐스트온 완료! 컨티넨털로 정착하고 시작하는 첫 의류 작품 🧶"
+    milestone: true
+featured: true
+---
+
+## 시작 메모
+
+컨티넨털과 노르웨이지안을 연습한 뒤 **컨티넨털로 정착**하고 바로 시작한 두 번째 의류 작품!
+차근차근 뜨면서 작업 스레드를 채워갈 예정이다.
