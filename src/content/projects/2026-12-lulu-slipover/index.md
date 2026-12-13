@@ -25,6 +25,10 @@ workLog:
     progress: 5
     text: "루루 슬립오버 캐스트온 완료! 컨티넨털로 정착하고 시작하는 첫 의류 작품 🧶"
     milestone: true
+  - date: "12.13"
+    label: "2일 차"
+    progress: 5
+    text: "컨티넨털이 아직 손에 적응이 안 돼서... 두 번이나 푸르시오 해버렸다... 진척은 제자리걸음이지만 컨티넨털 연습은 알차게 한 하루!"
 featured: true
 ---
 
