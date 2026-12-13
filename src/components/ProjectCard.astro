@@ -27,15 +27,14 @@ const statusMeta = STATUS_META[data.status];
 >
   <a href={`/projects/${slug}`} class="flex h-full flex-col">
     <!-- Cover -->
-    <div class="relative aspect-[4/3] w-full overflow-hidden border-b border-stitch/70 bg-oat">
+    <div class="relative aspect-[4/3] w-full overflow-hidden border-b border-stitch/70 bg-oat/55">
       {
         data.cover ? (
           <Image
             src={data.cover}
             alt={data.coverAlt ?? data.title}
             width={720}
-            height={540}
-            class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
           />
         ) : (
           <div class="flex h-full w-full flex-col items-center justify-center bg-oat text-ink-subtle">

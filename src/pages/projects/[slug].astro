@@ -52,14 +52,13 @@ const postId = `projects__${normalizeSlug(project.id)}`;
     <!-- Cover Image -->
     {
       data.cover && (
-        <figure class="mt-7 overflow-hidden rounded-2xl border border-stitch bg-oat">
+        <figure class="mt-7 overflow-hidden rounded-2xl border border-stitch bg-oat/45">
           <Image
             src={data.cover}
             alt={data.coverAlt ?? data.title}
             width={1100}
-            height={780}
             data-lightbox
-            class="w-full cursor-zoom-in object-cover"
+            class="mx-auto max-h-[680px] w-auto max-w-full cursor-zoom-in object-contain"
           />
           {data.coverAlt && (
             <figcaption class="border-t border-stitch/70 bg-paper px-4 py-2.5 text-center text-xs text-ink-muted">

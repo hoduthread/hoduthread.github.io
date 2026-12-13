@@ -8,7 +8,7 @@ softness: 4
 pilling: 4
 repurchase: true
 colorways: ["인디블루", "블랙", "아이보리"]
-swatchColor: "#4B6482"
+swatchColor: "#224588"
 summary: "부드럽고 재구매 의사도 있지만, 뜨는 내내 실오라기가 흩날려 코가 간지러운 편."
 addedAt: 2026-12-02
 ---

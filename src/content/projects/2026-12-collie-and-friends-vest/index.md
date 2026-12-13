@@ -68,6 +68,8 @@ workLog:
     progress: 100
     text: "오후 5시 30분 뜨기 완료! 세탁하고 블로킹까지 해놨다 🎉 내일 실 정리 끝내고 완성 사진 올릴 예정!"
     milestone: true
+cover: "./cover.jpg"
+coverAlt: "세탁·블로킹과 실 정리까지 마친 콜리와 친구들 베스트 완성 사진"
 featured: true
 ---
 
