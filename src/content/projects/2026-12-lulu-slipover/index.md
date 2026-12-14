@@ -1,9 +1,9 @@
 ---
 title: "루루 슬립오버"
-summary: "컨티넨털 뜨기로 정착하고 처음 시작하는 쁘띠니트 슬립오버!"
+summary: "컨티넨털 도전 끝에 아메리칸으로 쿨하게 복귀해서 뜨는 쁘띠니트 슬립오버!"
 status: "wip"
-progress: 5
-currentStep: "캐스트온 완료!"
+progress: 10
+currentStep: "아메리칸 복귀! 본판 초반 진행 중"
 craft: "대바늘"
 category: "의류"
 pattern: "루루 슬립오버"
@@ -17,8 +17,8 @@ yarnAmountBalls: 0
 difficulty: 3
 startedAt: 2026-12-12
 skills:
-  - "컨티넨털 뜨기"
   - "캐스트온"
+  - "아메리칸 뜨기"
 workLog:
   - date: "12.12"
     label: "1일 차"
@@ -29,6 +29,11 @@ workLog:
     label: "2일 차"
     progress: 5
     text: "컨티넨털이 아직 손에 적응이 안 돼서... 두 번이나 푸르시오 해버렸다... 진척은 제자리걸음이지만 컨티넨털 연습은 알차게 한 하루!"
+  - date: "12.14"
+    label: "3일 차"
+    progress: 10
+    text: "혼자 컨티넨털만 연습하다가 도저히 안 되겠어서 쿨하게 포기! 아메리칸으로 하기로 마음먹고 뜨니 드디어 진도가 나가기 시작했다 🧶"
+    milestone: true
 featured: true
 ---
 
