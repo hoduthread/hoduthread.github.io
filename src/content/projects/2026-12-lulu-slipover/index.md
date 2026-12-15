@@ -2,8 +2,8 @@
 title: "루루 슬립오버"
 summary: "컨티넨털 도전 끝에 아메리칸으로 쿨하게 복귀해서 뜨는 쁘띠니트 슬립오버!"
 status: "wip"
-progress: 10
-currentStep: "아메리칸 복귀! 본판 초반 진행 중"
+progress: 20
+currentStep: "뒷판 메리야스 뜨기 진행 중"
 craft: "대바늘"
 category: "의류"
 pattern: "루루 슬립오버"
@@ -19,6 +19,7 @@ startedAt: 2026-12-12
 skills:
   - "캐스트온"
   - "아메리칸 뜨기"
+  - "메리야스 뜨기"
 workLog:
   - date: "12.12"
     label: "1일 차"
@@ -34,6 +35,10 @@ workLog:
     progress: 10
     text: "혼자 컨티넨털만 연습하다가 도저히 안 되겠어서 쿨하게 포기! 아메리칸으로 하기로 마음먹고 뜨니 드디어 진도가 나가기 시작했다 🧶"
     milestone: true
+  - date: "12.16"
+    label: "4일 차"
+    progress: 20
+    text: "아메리칸으로 열심히 뒷판 메리야스 뜨기 중! 아직 진동 전이지만 차근차근 쌓아가는 중..."
 featured: true
 ---
 
