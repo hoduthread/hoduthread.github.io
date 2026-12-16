@@ -2,8 +2,8 @@
 title: "루루 슬립오버"
 summary: "컨티넨털 도전 끝에 아메리칸으로 쿨하게 복귀해서 뜨는 쁘띠니트 슬립오버!"
 status: "wip"
-progress: 20
-currentStep: "뒷판 메리야스 뜨기 진행 중"
+progress: 30
+currentStep: "진동 코늘림 직전까지 도착!"
 craft: "대바늘"
 category: "의류"
 pattern: "루루 슬립오버"
@@ -39,6 +39,11 @@ workLog:
     label: "4일 차"
     progress: 20
     text: "아메리칸으로 열심히 뒷판 메리야스 뜨기 중! 아직 진동 전이지만 차근차근 쌓아가는 중..."
+  - date: "12.16"
+    label: "5일 차"
+    progress: 30
+    text: "뒷판 메리야스 쭉쭉 떠서 드디어 진동 코늘림 직전까지 도착! 🧶"
+    milestone: true
 featured: true
 ---
 
