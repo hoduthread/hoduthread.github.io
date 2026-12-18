@@ -2,8 +2,8 @@
 title: "루루 슬립오버"
 summary: "컨티넨털 도전 끝에 아메리칸으로 쿨하게 복귀해서 뜨는 쁘띠니트 슬립오버!"
 status: "wip"
-progress: 30
-currentStep: "진동 코늘림 직전까지 도착!"
+progress: 45
+currentStep: "진동 코늘림 폭풍 진행 중!"
 craft: "대바늘"
 category: "의류"
 pattern: "루루 슬립오버"
@@ -20,6 +20,7 @@ skills:
   - "캐스트온"
   - "아메리칸 뜨기"
   - "메리야스 뜨기"
+  - "진동 코늘림"
 workLog:
   - date: "12.12"
     label: "1일 차"
@@ -44,6 +45,13 @@ workLog:
     progress: 30
     text: "뒷판 메리야스 쭉쭉 떠서 드디어 진동 코늘림 직전까지 도착! 🧶"
     milestone: true
+  - date: "12.18"
+    label: "6일 차"
+    progress: 45
+    text: "진동 코늘림 계속 진행 중! 오늘 무려 7시간 17분이나 불태우며 많이 떴다... 🔥🧶"
+    milestone: true
+    image: "./day06-1218.jpg"
+    imageAlt: "2026년 12월 18일 일간 뜨개 결산 (7시간 17분)"
 featured: true
 ---
 

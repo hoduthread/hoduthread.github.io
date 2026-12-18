@@ -1,4 +1,6 @@
 ---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import { SITE } from '../data/site';
 
 export interface WorkLogItem {
@@ -7,6 +9,8 @@ export interface WorkLogItem {
   progress?: number;
   text: string;
   milestone?: boolean;
+  image?: ImageMetadata;
+  imageAlt?: string;
 }
 
 interface Props {
@@ -118,6 +122,18 @@ const { items } = Astro.props;
                   <p class="mt-2 text-sm leading-relaxed text-ink">
                     {item.text}
                   </p>
+
+                  {item.image && (
+                    <div class="mt-3">
+                      <Image
+                        src={item.image}
+                        alt={item.imageAlt ?? `${item.date} 작업 기록 사진`}
+                        width={640}
+                        data-lightbox
+                        class="max-h-64 w-auto max-w-full cursor-zoom-in rounded-xl border border-stitch bg-oat/40 object-contain transition-shadow hover:shadow-sm"
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

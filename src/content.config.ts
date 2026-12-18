@@ -34,6 +34,8 @@ const projects = defineCollection({
             progress: z.number().min(0).max(100).optional(),
             text: z.string(),
             milestone: z.boolean().default(false),
+            image: image().optional(),
+            imageAlt: z.string().optional(),
           })
         )
         .default([]),
