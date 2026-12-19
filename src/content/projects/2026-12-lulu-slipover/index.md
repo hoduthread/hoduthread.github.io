@@ -2,8 +2,8 @@
 title: "루루 슬립오버"
 summary: "컨티넨털 도전 끝에 아메리칸으로 쿨하게 복귀해서 뜨는 쁘띠니트 슬립오버!"
 status: "wip"
-progress: 60
-currentStep: "루루 슬립오버 쭉쭉 진행 중!"
+progress: 27
+currentStep: "도안 11쪽 중 3쪽 진행 중!"
 craft: "대바늘"
 category: "의류"
 pattern: "루루 슬립오버"
@@ -24,38 +24,38 @@ skills:
 workLog:
   - date: "12.12"
     label: "1일 차"
-    progress: 5
+    progress: 3
     text: "루루 슬립오버 캐스트온 완료! 컨티넨털로 정착하고 시작하는 첫 의류 작품 🧶"
     milestone: true
   - date: "12.13"
     label: "2일 차"
-    progress: 5
+    progress: 3
     text: "컨티넨털이 아직 손에 적응이 안 돼서... 두 번이나 푸르시오 해버렸다... 진척은 제자리걸음이지만 컨티넨털 연습은 알차게 한 하루!"
   - date: "12.14"
     label: "3일 차"
-    progress: 10
+    progress: 7
     text: "혼자 컨티넨털만 연습하다가 도저히 안 되겠어서 쿨하게 포기! 아메리칸으로 하기로 마음먹고 뜨니 드디어 진도가 나가기 시작했다 🧶"
     milestone: true
   - date: "12.15"
     label: "4일 차"
-    progress: 20
+    progress: 12
     text: "아메리칸으로 열심히 뒷판 메리야스 뜨기 중! 아직 진동 전이지만 차근차근 쌓아가는 중..."
   - date: "12.16"
     label: "5일 차"
-    progress: 30
+    progress: 17
     text: "뒷판 메리야스 쭉쭉 떠서 드디어 진동 코늘림 직전까지 도착! 🧶"
     milestone: true
   - date: "12.18"
     label: "6일 차"
-    progress: 45
+    progress: 22
     text: "진동 코늘림 계속 진행 중! 오늘 무려 7시간 17분이나 불태우며 많이 떴다... 🔥🧶"
     milestone: true
     image: "./day06-1218.jpg"
     imageAlt: "2026년 12월 18일 일간 뜨개 결산 (7시간 17분)"
   - date: "12.19"
     label: "7일 차"
-    progress: 60
-    text: "오늘도 쭉쭉 진행! 타이머를 안 멈춰서 계속 돌아가고 있었길래 결산 카드에서 시간 정보는 뺐다... ㅋㅋ 🧶"
+    progress: 27
+    text: "오늘도 쭉쭉 진행해서 도안 11쪽 중 3쪽 돌파! 타이머를 안 멈춰서 계속 돌아가고 있었길래 결산 카드에서 시간 정보는 뺐다... ㅋㅋ 🧶"
     image: "./day07-1219.jpg"
     imageAlt: "2026년 12월 19일 일간 뜨개 결산"
 featured: true
