@@ -2,8 +2,8 @@
 title: "루루 슬립오버"
 summary: "컨티넨털 도전 끝에 아메리칸으로 쿨하게 복귀해서 뜨는 쁘띠니트 슬립오버!"
 status: "wip"
-progress: 45
-currentStep: "진동 코늘림 폭풍 진행 중!"
+progress: 60
+currentStep: "루루 슬립오버 쭉쭉 진행 중!"
 craft: "대바늘"
 category: "의류"
 pattern: "루루 슬립오버"
@@ -52,6 +52,12 @@ workLog:
     milestone: true
     image: "./day06-1218.jpg"
     imageAlt: "2026년 12월 18일 일간 뜨개 결산 (7시간 17분)"
+  - date: "12.19"
+    label: "7일 차"
+    progress: 60
+    text: "오늘도 쭉쭉 진행! 타이머를 안 멈춰서 계속 돌아가고 있었길래 결산 카드에서 시간 정보는 뺐다... ㅋㅋ 🧶"
+    image: "./day07-1219.jpg"
+    imageAlt: "2026년 12월 19일 일간 뜨개 결산"
 featured: true
 ---
 
