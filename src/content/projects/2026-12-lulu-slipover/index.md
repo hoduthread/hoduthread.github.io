@@ -2,8 +2,8 @@
 title: "루루 슬립오버"
 summary: "컨티넨털 도전 끝에 아메리칸으로 쿨하게 복귀해서 뜨는 쁘띠니트 슬립오버!"
 status: "wip"
-progress: 50
-currentStep: "도안 6/11쪽 진입! (반환점 돌파)"
+progress: 55
+currentStep: "앞판 진동 늘리기 진행 중! (도안 6쪽 75%)"
 craft: "대바늘"
 category: "의류"
 pattern: "루루 슬립오버"
@@ -72,6 +72,12 @@ workLog:
     milestone: true
     image: "./day09-1221.jpg"
     imageAlt: "2026년 12월 21일 일간 뜨개 결산 (6시간 58분)"
+  - date: "12.22"
+    label: "10일 차"
+    progress: 55
+    text: "앞판 진동 늘리기 단계 진행 중! 6페이지가 단수가 많아서 아직 6페이지 75%쯤 왔다... 그래도 오늘 약 5시간 58분 열뜨 완료 🧶"
+    image: "./day10-1222.png"
+    imageAlt: "2026년 12월 22일 일간 뜨개 결산 (약 5시간 58분)"
 featured: true
 ---
 
