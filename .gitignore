@@ -13,7 +13,12 @@ pnpm-debug.log*
 
 # environment variables
 .env
-.env.production
+.env.*
+!.env.example
+.firebase/
+*-debug.log
+test-results/
+playwright-report/
 
 # macOS / Windows / IDE
 .DS_Store

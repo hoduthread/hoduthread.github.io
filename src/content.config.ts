@@ -1,4 +1,5 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
+import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 
 const projects = defineCollection({
@@ -14,7 +15,7 @@ const projects = defineCollection({
       category: z.enum(['의류', '소품', '가방', '인형', '기타']),
       pattern: z.string().default('자유 뜨기 / 창작'),
       patternDesigner: z.string().optional(),
-      patternUrl: z.string().url().optional(),
+      patternUrl: z.url().optional(),
       needle: z.string(),
       gauge: z.string().optional(),
       gaugeBeforeWash: z.string().optional(),
@@ -50,7 +51,7 @@ const yarns = defineCollection({
   schema: z.object({
     name: z.string(),
     brand: z.string(),
-    productUrl: z.string().url().optional(),
+    productUrl: z.url().optional(),
     fiber: z.string(),
     weight: z.string().optional(),
     recommendedNeedle: z.string().optional(),

@@ -14,12 +14,13 @@
 </div>
 
 <script>
-  import { trackAndGetSiteVisits } from '../lib/firebase';
+  import { isLive, trackAndGetSiteVisits } from '../lib/firebase';
 
   const todayEl = document.getElementById('visit-today');
   const totalEl = document.getElementById('visit-total');
 
-  trackAndGetSiteVisits()
+  if (!isLive) document.getElementById('site-visitor-counter')?.classList.add('hidden');
+  else trackAndGetSiteVisits()
     .then(({ today, total }) => {
       if (todayEl) todayEl.textContent = today.toLocaleString('ko-KR');
       if (totalEl) totalEl.textContent = total.toLocaleString('ko-KR');

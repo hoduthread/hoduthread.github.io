@@ -8,7 +8,7 @@ weight: "예: DK (50g / 115m)"
 recommendedNeedle: "예: 4.0mm"
 softness: 4 # 1(까슬) ~ 5(매우 부드러움)
 pilling: 2 # 1(적음) ~ 5(많음)
-repurchase: true
+# repurchase: true # 재구매 의사가 정해지면 true 또는 false로 기록
 colorways: ["색상 코드/이름"]
 swatchColor: "#D9CBB8" # 실 대표 색상 Hex 코드
 summary: "이 실의 인상을 한 줄로 요약합니다."

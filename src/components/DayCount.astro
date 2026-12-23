@@ -1,0 +1,24 @@
+---
+import { getKnittingDays } from '../utils/knitting';
+
+interface Props { start: string }
+const { start } = Astro.props;
+---
+
+<span data-day-start={start}>D+{getKnittingDays(start)}</span>
+
+<script>
+  import { getKnittingDays } from '../utils/knitting';
+
+  function refreshDays() {
+    const now = new Date();
+    document.querySelectorAll<HTMLElement>('[data-day-start]').forEach((el) => {
+      el.textContent = `D+${getKnittingDays(el.dataset.dayStart!, now)}`;
+    });
+  }
+
+  refreshDays();
+  window.addEventListener('pageshow', refreshDays);
+  document.addEventListener('visibilitychange', refreshDays);
+  setInterval(refreshDays, 60_000);
+</script>

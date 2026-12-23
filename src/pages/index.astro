@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import DayCount from '../components/DayCount.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import WipWidget from '../components/WipWidget.astro';
@@ -8,7 +9,6 @@ import { SITE } from '../data/site';
 import {
   computeGrowthStats,
   formatDate,
-  getKnittingDays,
   normalizeSlug,
   sortProjects,
 } from '../utils/knitting';
@@ -41,8 +41,6 @@ for (const d of allDiary) {
 const wipProjects = allProjects.filter((p) => p.data.status === 'wip');
 const recentProjects = allProjects.slice(0, 4);
 const stats = computeGrowthStats(allProjects, allYarns);
-const crochetDays = getKnittingDays(SITE.crochetStartDate);
-const knittingDays = getKnittingDays(SITE.knittingStartDate);
 ---
 
 <BaseLayout>
@@ -51,10 +49,10 @@ const knittingDays = getKnittingDays(SITE.knittingStartDate);
     <div class="paper-card rounded-3xl p-7 sm:p-10">
       <div class="flex flex-wrap items-center gap-2 text-xs">
         <span class="inline-flex items-center gap-1.5 rounded-full border border-terracotta/25 bg-terracotta-soft px-3 py-1 font-semibold text-terracotta tabular-nums">
-          🧶 코바늘 D+{crochetDays}
+          🧶 코바늘 <DayCount start={SITE.crochetStartDate} />
         </span>
         <span class="inline-flex items-center gap-1.5 rounded-full border border-sage/25 bg-sage-soft px-3 py-1 font-semibold text-sage tabular-nums">
-          🪡 대바늘 D+{knittingDays}
+          🪡 대바늘 <DayCount start={SITE.knittingStartDate} />
         </span>
         <span class="text-ink-subtle tabular-nums">
           {SITE.crochetStartDate.replaceAll('-', '.')} → {SITE.knittingStartDate.replaceAll('-', '.')}

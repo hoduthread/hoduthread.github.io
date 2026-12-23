@@ -38,7 +38,7 @@ const { postMap, maxCount = 5 } = Astro.props;
 </section>
 
 <script>
-  import { fetchRecentComments, type CommentItem } from '../lib/firebase';
+  import { isLive, fetchRecentComments, type CommentItem } from '../lib/firebase';
 
   interface PostMeta {
     title: string;
@@ -49,7 +49,8 @@ const { postMap, maxCount = 5 } = Astro.props;
   const section = document.getElementById('recent-comments-section');
   const listEl = document.getElementById('recent-comments-list');
 
-  if (section && listEl) {
+  if (!isLive) section?.classList.add('hidden');
+  if (isLive && section && listEl) {
     let postMap: Record<string, PostMeta> = {};
     try {
       postMap = JSON.parse(section.dataset.postMap || '{}');
@@ -71,8 +72,9 @@ const { postMap, maxCount = 5 } = Astro.props;
 
     function render(items: CommentItem[]) {
       listEl!.innerHTML = '';
+      const visible = items.filter((item) => Object.hasOwn(postMap, item.postId));
 
-      if (items.length === 0) {
+      if (visible.length === 0) {
         const empty = document.createElement('div');
         empty.className = 'paper-card rounded-2xl p-6 text-center text-xs text-ink-muted';
         empty.textContent = '아직 남겨진 댓글이 없습니다. 글에 첫 응원 댓글을 남겨보세요! 🧶';
@@ -80,9 +82,9 @@ const { postMap, maxCount = 5 } = Astro.props;
         return;
       }
 
-      for (const item of items) {
+      for (const item of visible) {
         const meta = postMap[item.postId];
-        const href = meta ? `${meta.url}#post-engagement` : '#';
+        const href = `${meta.url}#post-engagement`;
 
         const link = document.createElement('a');
         link.href = href;

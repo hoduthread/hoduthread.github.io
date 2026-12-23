@@ -23,18 +23,27 @@ const { items } = Astro.props;
 {
   items.length > 0 && (
     <section class="mt-9" aria-label="작업 스레드">
-      <div class="mb-5 flex items-end justify-between gap-3">
+      <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p class="text-xs font-semibold uppercase tracking-widest text-terracotta">
             Thread Log
           </p>
           <h2 class="mt-0.5 font-editorial text-2xl font-bold text-ink">
             작업 스레드
+            <span class="ml-1 font-sans text-sm text-ink-muted tabular-nums">{items.length}건</span>
           </h2>
         </div>
-        <span class="rounded-full border border-stitch bg-oat/70 px-3 py-1 text-xs text-ink-muted tabular-nums">
-          총 {items.length}개의 스레드
-        </span>
+        {items.length > 1 && (
+          <a
+            href="#latest-log"
+            class="inline-flex items-center gap-1.5 rounded-full border border-stitch bg-paper px-3 py-2 text-sm text-ink-muted transition-colors hover:border-terracotta/50 hover:text-terracotta"
+          >
+            최신 기록으로
+            <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 2v11m-5-5 5 5 5-5" />
+            </svg>
+          </a>
+        )}
       </div>
 
       <div class="flex flex-col">
@@ -42,7 +51,7 @@ const { items } = Astro.props;
           const isLast = idx === items.length - 1;
           const isHighlight = item.milestone || isLast;
           return (
-            <div class="flex gap-3.5 sm:gap-4">
+            <div id={isLast ? 'latest-log' : undefined} tabindex={isLast ? -1 : undefined} class="flex scroll-mt-28 gap-2.5 rounded-2xl sm:gap-4">
               <!-- Left Thread Rail -->
               <div class="flex w-8 shrink-0 flex-col items-center">
                 <div
@@ -119,21 +128,33 @@ const { items } = Astro.props;
                     )}
                   </div>
 
-                  <p class="mt-2 text-sm leading-relaxed text-ink">
-                    {item.text}
-                  </p>
-
-                  {item.image && (
-                    <div class="mt-3">
-                      <Image
-                        src={item.image}
-                        alt={item.imageAlt ?? `${item.date} 작업 기록 사진`}
-                        width={640}
-                        data-lightbox
-                        class="max-h-64 w-auto max-w-full cursor-zoom-in rounded-xl border border-stitch bg-oat/40 object-contain transition-shadow hover:shadow-sm"
-                      />
-                    </div>
-                  )}
+                  <div class="mt-2 flex flex-col items-start gap-3 sm:flex-row sm:gap-5">
+                    <p class="min-w-0 flex-1 text-sm leading-relaxed text-pretty break-keep text-ink [overflow-wrap:anywhere]">
+                      {item.text}
+                    </p>
+                    {item.image && (
+                      <button
+                        type="button"
+                        aria-haspopup="dialog"
+                        class="group flex shrink-0 cursor-zoom-in items-center gap-3 rounded-xl text-xs text-ink-muted hover:text-terracotta focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-terracotta sm:relative"
+                      >
+                        <Image
+                          src={item.image}
+                          alt={item.imageAlt ?? `${item.date} 작업 기록 사진`}
+                          width={Math.min(item.image.width, 1080)}
+                          data-lightbox
+                          class="h-auto w-20 rounded-xl border border-stitch transition-shadow group-hover:shadow-sm sm:w-24"
+                        />
+                        <span class="inline-flex items-center gap-1.5 sm:absolute sm:right-1.5 sm:bottom-1.5 sm:rounded-full sm:bg-paper/95 sm:p-1.5 sm:shadow-sm">
+                          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                            <circle cx="10" cy="10" r="7" />
+                            <path d="m15 15 6 6M10 7v6m-3-3h6" />
+                          </svg>
+                          <span class="sm:sr-only">사진 크게 보기</span>
+                        </span>
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>

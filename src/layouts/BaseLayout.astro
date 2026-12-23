@@ -154,6 +154,7 @@ function isActive(href: string) {
     <!-- 이미지 크게 보기 라이트박스 -->
     <dialog
       id="image-lightbox"
+      aria-label="사진 크게 보기"
       class="m-auto max-h-[92vh] max-w-[92vw] rounded-2xl border border-stitch bg-paper p-2 shadow-2xl backdrop:bg-ink/70 backdrop:backdrop-blur-xs"
     >
       <div class="relative flex flex-col items-center">
@@ -169,7 +170,7 @@ function isActive(href: string) {
           id="lightbox-img"
           src=""
           alt=""
-          class="max-h-[80vh] w-auto rounded-xl object-contain"
+          class="max-h-[76dvh] w-auto rounded-xl object-contain"
         />
         <p id="lightbox-caption" class="mt-2 px-3 pb-1 text-center text-xs text-ink-muted"></p>
       </div>
@@ -195,7 +196,8 @@ function isActive(href: string) {
       );
 
       zoomableImages.forEach((img) => {
-        img.addEventListener('click', () => {
+        const trigger = img.closest('button') ?? img;
+        trigger.addEventListener('click', () => {
           if (!dialog || !lightboxImg) return;
           lightboxImg.src = img.currentSrc || img.src;
           lightboxImg.alt = img.alt || '';

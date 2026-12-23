@@ -1,9 +1,9 @@
 ---
 title: "콜리와 친구들 베스트"
-summary: "첫 의류이자 첫 3배색 도전작 완성! 세탁과 블로킹까지 마쳤다."
+summary: "첫 의류이자 첫 3배색 도전작 완성! 세탁과 시착까지 마쳤다."
 status: "completed"
 progress: 100
-currentStep: "세탁 및 블로킹 완료"
+currentStep: "세탁 및 시착 완료"
 craft: "대바늘"
 category: "의류"
 pattern: "콜리와 친구들 베스트"
@@ -16,7 +16,7 @@ yarnDetail: "[대체실] 니뜨 코지울 — 인디블루 9볼(메인), 블랙 
 yarnAmountBalls: 11
 difficulty: 3
 startedAt: 2026-12-02
-finishedAt: 2026-12-11
+finishedAt: 2026-12-13
 skills:
   - "메리야스 뜨기"
   - "원통 뜨기"
@@ -66,12 +66,12 @@ workLog:
   - date: "12.11"
     label: "9일 차"
     progress: 100
-    text: "오후 5시 30분 뜨기 완료! 세탁하고 블로킹까지 마쳤다 🎉"
+    text: "오후 5시 30분, 드디어 뜨기 완료! 🎉"
     milestone: true
   - date: "12.13"
-    label: "마무리"
+    label: "최종 완성"
     progress: 100
-    text: "실 정리 마무리 & 완성 사진 기록 완료 ✨"
+    text: "세탁하고 블로킹한 베스트를 드디어 입어봤다! 실 정리하고 완성 사진까지 남겼다 ✨"
     milestone: true
 cover: "./cover.jpg"
 coverAlt: "세탁·블로킹과 실 정리까지 마친 콜리와 친구들 베스트 완성 사진"

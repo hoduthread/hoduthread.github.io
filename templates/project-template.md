@@ -19,12 +19,12 @@ yarnDetail: "예: 드롭스 네팔 오트밀 2볼"
 yarnAmountBalls: 2
 difficulty: 2 # 1 ~ 5
 startedAt: 2026-12-09
-# finishedAt: 2026-12-20 # 완성 또는 종료 시 주석 해제
+# finishedAt: 2026-12-20 # 최종 완성일. 캘린더는 completed인 작품에서 이 날짜를 우선합니다.
 skills: [] # 예: ["독일식 경사뜨기", "꽈배기 뜨기", "세탁 블로킹"]
 workLog:
   - date: "12.09"
     label: "1일 차"
-    progress: 10
+    progress: 20
     text: "첫 코 잡기 시작!"
     milestone: true
 # cover: "./cover.jpg" # 같은 폴더에 넣은 대표 사진 파일명

@@ -28,6 +28,7 @@ const { postId } = Astro.props;
 
     <button
       id="post-like-btn"
+      disabled
       type="button"
       class="inline-flex items-center gap-2 rounded-full border border-terracotta/35 bg-paper px-4 py-2 text-xs font-medium text-terracotta transition-all hover:bg-terracotta-soft active:scale-95 disabled:cursor-default"
     >
@@ -59,68 +60,79 @@ const { postId } = Astro.props;
       </div>
     </div>
 
+    <button id="more-comments" type="button" class="hidden mt-3 text-sm text-terracotta hover:underline">
+      댓글 더 보기
+    </button>
+
     <!-- Comment Form -->
-    <form id="comment-form" class="paper-card mt-5 rounded-2xl p-5 sm:p-6" novalidate>
-      <!-- 스팸 봇 방지용 숨김 허니팟 필드 -->
-      <div class="sr-only" aria-hidden="true">
-        <label for="comment-website">Website</label>
-        <input id="comment-website" name="website" type="text" tabindex="-1" autocomplete="off" />
-      </div>
-
-      <div class="grid gap-4">
-        <div class="sm:max-w-xs">
-          <label for="comment-author" class="block text-xs font-medium text-ink-muted">
-            닉네임 <span class="text-terracotta">*</span>
-          </label>
-          <input
-            id="comment-author"
-            name="author"
-            type="text"
-            required
-            maxlength="20"
-            placeholder="예: 뜨개지나가던사람"
-            class="mt-1.5 w-full rounded-xl border border-stitch bg-linen/60 px-3.5 py-2 text-sm text-ink placeholder:text-ink-subtle/70 focus:border-terracotta focus:bg-paper focus:outline-none"
-          />
+    <p id="comment-notice" class="mt-4 text-xs text-ink-muted" role="status">
+      댓글 기능을 불러온 뒤 작성할 수 있어요.
+    </p>
+    <form id="comment-form" method="post" class="paper-card mt-5 rounded-2xl p-5 sm:p-6" novalidate>
+      <fieldset disabled class="min-w-0">
+        <!-- 스팸 봇 방지용 숨김 허니팟 필드 -->
+        <div class="sr-only" aria-hidden="true">
+          <label for="comment-website">Website</label>
+          <input id="comment-website" name="website" type="text" tabindex="-1" autocomplete="off" />
         </div>
 
-        <div>
-          <div class="flex items-center justify-between">
-            <label for="comment-content" class="block text-xs font-medium text-ink-muted">
-              내용 <span class="text-terracotta">*</span>
+        <div class="grid gap-4">
+          <div class="sm:max-w-xs">
+            <label for="comment-author" class="block text-xs font-medium text-ink-muted">
+              닉네임 <span class="text-terracotta">*</span>
             </label>
-            <span id="comment-char-count" class="text-[11px] text-ink-subtle tabular-nums">
-              0 / 500
-            </span>
+            <input
+              id="comment-author"
+              name="author"
+              type="text"
+              required
+              maxlength="20"
+              placeholder="예: 뜨개지나가던사람"
+              class="mt-1.5 w-full rounded-xl border border-stitch bg-linen/60 px-3.5 py-2 text-sm text-ink placeholder:text-ink-subtle/70 focus:border-terracotta focus:bg-paper focus:outline-none"
+            />
           </div>
-          <textarea
-            id="comment-content"
-            name="content"
-            rows="3"
-            required
-            maxlength="500"
-            placeholder="따뜻한 한마디나 뜨개 이야기 편하게 남겨주세요 🧶"
-            class="mt-1.5 w-full resize-y rounded-xl border border-stitch bg-linen/60 px-3.5 py-2.5 text-sm leading-relaxed text-ink placeholder:text-ink-subtle/70 focus:border-terracotta focus:bg-paper focus:outline-none"
-          ></textarea>
-        </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <p id="comment-feedback" class="text-xs text-ink-muted" role="status"></p>
-          <button
-            id="comment-submit-btn"
-            type="submit"
-            class="rounded-full bg-terracotta px-5 py-2 text-xs font-medium text-paper transition-colors hover:bg-terracotta/90 disabled:opacity-50"
-          >
-            댓글 등록
-          </button>
+          <div>
+            <div class="flex items-center justify-between">
+              <label for="comment-content" class="block text-xs font-medium text-ink-muted">
+                내용 <span class="text-terracotta">*</span>
+              </label>
+              <span id="comment-char-count" class="text-[11px] text-ink-subtle tabular-nums">
+                0 / 500
+              </span>
+            </div>
+            <textarea
+              id="comment-content"
+              name="content"
+              rows="3"
+              required
+              maxlength="500"
+              placeholder="따뜻한 한마디나 뜨개 이야기 편하게 남겨주세요 🧶"
+              class="mt-1.5 w-full resize-y rounded-xl border border-stitch bg-linen/60 px-3.5 py-2.5 text-sm leading-relaxed text-ink placeholder:text-ink-subtle/70 focus:border-terracotta focus:bg-paper focus:outline-none"
+            ></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <p id="comment-feedback" class="text-xs text-ink-muted" role="status"></p>
+            <button
+              id="comment-submit-btn"
+              type="submit"
+              class="rounded-full bg-terracotta px-5 py-2 text-xs font-medium text-paper transition-colors hover:bg-terracotta/90 disabled:opacity-50"
+            >
+              댓글 등록
+            </button>
+          </div>
         </div>
-      </div>
+      </fieldset>
     </form>
   </div>
 </section>
 
 <script>
   import {
+    isLive,
     fetchComments,
+    type CommentCursor,
     hasLikedPost,
     likePost,
     postComment,
@@ -131,7 +143,14 @@ const { postId } = Astro.props;
   const container = document.getElementById('post-engagement');
   const postId = container?.dataset.postId;
 
-  if (postId) {
+  const notice = document.getElementById('comment-notice');
+  if (!isLive && notice) {
+    notice.textContent = '미리보기에서는 댓글과 응원, 조회수 집계가 꺼져 있어요.';
+    document.getElementById('comment-list')?.classList.add('hidden');
+    document.getElementById('comment-form')?.classList.add('hidden');
+  }
+
+  if (isLive && postId) {
     const viewsEl = document.getElementById('post-views');
     const likesEl = document.getElementById('post-likes');
     const likeBtn = document.getElementById('post-like-btn') as HTMLButtonElement | null;
@@ -181,6 +200,9 @@ const { postId } = Astro.props;
       .catch(() => {
         if (viewsEl) viewsEl.textContent = '-';
         if (likesEl) likesEl.textContent = '-';
+      })
+      .finally(() => {
+        if (likeBtn && !hasLikedPost(postId)) likeBtn.disabled = false;
       });
 
     likeBtn?.addEventListener('click', async () => {
@@ -192,6 +214,7 @@ const { postId } = Astro.props;
         setLikedVisual(true);
       } catch {
         likeBtn.disabled = false;
+        if (likeLabel) likeLabel.textContent = '다시 응원하기';
       }
     });
 
@@ -208,9 +231,14 @@ const { postId } = Astro.props;
       }).format(date);
     }
 
-    function renderComments(items: CommentItem[]) {
+    const moreBtn = document.querySelector<HTMLButtonElement>('#more-comments');
+    let cursor: CommentCursor | undefined;
+    let items: CommentItem[] = [];
+    let loadId = 0;
+
+    function renderComments() {
       if (!commentListEl) return;
-      if (commentCountEl) commentCountEl.textContent = String(items.length);
+      if (commentCountEl) commentCountEl.textContent = String(items.length) + (cursor ? '+' : '');
 
       commentListEl.innerHTML = '';
 
@@ -248,21 +276,31 @@ const { postId } = Astro.props;
       }
     }
 
-    async function loadComments() {
+    async function loadComments(append = false) {
+      const id = ++loadId;
+      if (moreBtn) moreBtn.disabled = true;
       try {
-        const items = await fetchComments(postId!);
-        renderComments(items);
+        const page = await fetchComments(postId!, append ? cursor : undefined);
+        if (id !== loadId) return;
+        cursor = page.next;
+        items = append ? items.concat(page.items) : page.items;
+        items.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+        renderComments();
+        moreBtn?.classList.toggle('hidden', !cursor);
+        if (moreBtn) moreBtn.textContent = '댓글 더 보기';
       } catch {
-        if (commentListEl) {
-          commentListEl.innerHTML = '';
-          const err = document.createElement('div');
-          err.className = 'paper-card rounded-2xl p-5 text-center text-xs text-ink-muted';
-          err.textContent = '댓글을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.';
-          commentListEl.appendChild(err);
+        if (id !== loadId) return;
+        if (append && moreBtn) moreBtn.textContent = '불러오기 실패 · 다시 시도';
+        else if (commentListEl) {
+          commentListEl.textContent = '댓글을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.';
+          moreBtn?.classList.add('hidden');
         }
+      } finally {
+        if (id === loadId && moreBtn) moreBtn.disabled = false;
       }
     }
 
+    moreBtn?.addEventListener('click', () => loadComments(true));
     loadComments();
 
     // 5. 글자 수 카운터 & 제출 처리
@@ -274,7 +312,7 @@ const { postId } = Astro.props;
 
     commentForm?.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!authorInput || !contentInput || !submitBtn) return;
+      if (!authorInput || !contentInput || !submitBtn || submitBtn.disabled) return;
 
       // 허니팟 채워졌으면 봇으로 간주하고 조용히 무시
       if (honeypotInput && honeypotInput.value.trim().length > 0) {
@@ -321,7 +359,9 @@ const { postId } = Astro.props;
       } catch (err) {
         if (feedbackEl) {
           feedbackEl.textContent =
-            err instanceof Error ? err.message : '댓글 등록에 실패했습니다.';
+            err instanceof Error && err.message.startsWith('잠시 후')
+              ? err.message
+              : '댓글 등록에 실패했습니다. 잠시 후 다시 시도해 주세요.';
           feedbackEl.className = 'text-xs text-terracotta';
         }
       } finally {
@@ -329,5 +369,8 @@ const { postId } = Astro.props;
         submitBtn.textContent = '댓글 등록';
       }
     });
+    // 기본 폼 전송을 막는 핸들러를 설치한 다음에만 입력을 허용한다.
+    commentForm?.querySelector('fieldset')?.removeAttribute('disabled');
+    notice?.classList.add('hidden');
   }
 </script>

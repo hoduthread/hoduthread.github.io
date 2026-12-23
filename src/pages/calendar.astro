@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE } from '../data/site';
 import {
+  completionLogIndex,
   normalizeSlug,
   resolveWorkLogDate,
   toIsoDateKey,
@@ -48,12 +49,17 @@ for (const project of projects) {
   const url = `/projects/${slug}`;
   const loggedDates = new Set<string>();
 
-  for (const log of project.data.workLog) {
-    const isoDate = resolveWorkLogDate(log.date, project.data.startedAt);
+  const logs = project.data.workLog.map(({ date, progress }) => ({
+    date: resolveWorkLogDate(date, project.data.startedAt),
+    progress,
+  }));
+  const completion = completionLogIndex(project.data.status, project.data.finishedAt, logs);
+  for (const [index, log] of project.data.workLog.entries()) {
+    const isoDate = logs[index].date;
     if (!isoDate) continue;
     loggedDates.add(isoDate);
 
-    const isDoneEntry = log.progress === 100 || project.data.finishedAt && isoDate === toIsoDateKey(project.data.finishedAt);
+    const isDoneEntry = index === completion;
 
     events.push({
       date: isoDate,
@@ -229,6 +235,7 @@ const initialMonth = Number(latestDate.slice(5, 7)); // 1~12
   </section>
 
   <script>
+    import { getKstDateKey } from '../utils/knitting';
     interface CalendarEvent {
       date: string;
       kind: 'worklog' | 'completed' | 'diary' | 'milestone';
@@ -298,13 +305,7 @@ const initialMonth = Number(latestDate.slice(5, 7)); // 1~12
         },
       };
 
-      const todayParts = new Intl.DateTimeFormat('en-CA', {
-        timeZone: 'Asia/Seoul',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-      }).formatToParts(new Date());
-      const todayIso = `${todayParts.find((p) => p.type === 'year')?.value}-${todayParts.find((p) => p.type === 'month')?.value}-${todayParts.find((p) => p.type === 'day')?.value}`;
+      const todayIso = getKstDateKey();
 
       function pad2(n: number): string {
         return String(n).padStart(2, '0');

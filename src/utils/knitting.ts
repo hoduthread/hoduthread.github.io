@@ -35,16 +35,16 @@ export function normalizeSlug(id: string): string {
 }
 
 export function formatDate(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
+  const y = date.getUTCFullYear();
+  const m = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(date.getUTCDate()).padStart(2, '0');
   return `${y}.${m}.${d}`;
 }
 
 export function toIsoDateKey(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
+  const y = date.getUTCFullYear();
+  const m = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(date.getUTCDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
 }
 
@@ -64,8 +64,8 @@ export function resolveWorkLogDate(dateStr: string, baseDate: Date): string | nu
     const month = Number(shortMatch[1]);
     const day = Number(shortMatch[2]);
     if (month < 1 || month > 12 || day < 1 || day > 31) return null;
-    const baseYear = baseDate.getFullYear();
-    const baseMonth = baseDate.getMonth() + 1;
+    const baseYear = baseDate.getUTCFullYear();
+    const baseMonth = baseDate.getUTCMonth() + 1;
     const year = month < baseMonth ? baseYear + 1 : baseYear;
     return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
   }
@@ -78,11 +78,26 @@ export function formatPeriod(start: Date, end?: Date): string {
   return `${formatDate(start)} ~ ${formatDate(end)}`;
 }
 
-export function getKnittingDays(startDateStr: string): number {
-  const start = new Date(startDateStr);
-  const now = new Date();
-  const diffMs = now.getTime() - start.getTime();
-  return Math.max(1, Math.floor(diffMs / (1000 * 60 * 60 * 24)) + 1);
+const kstDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' });
+
+export function getKstDateKey(now = new Date()): string {
+  return kstDate.format(now);
+}
+
+export function getKnittingDays(startDate: string, now = new Date()): number {
+  const elapsed = Date.parse(getKstDateKey(now)) - Date.parse(startDate);
+  return Math.max(1, elapsed / 86_400_000 + 1);
+}
+
+export function completionLogIndex(
+  status: string,
+  finishedAt: Date | undefined,
+  logs: { date: string | null; progress?: number }[]
+): number {
+  if (status !== 'completed') return -1;
+  if (!finishedAt) return logs.findIndex((log) => log.date && log.progress === 100);
+  const finish = toIsoDateKey(finishedAt);
+  return logs.findLastIndex((log) => log.date === finish);
 }
 
 export function renderStars(level: number, max = 5): string {

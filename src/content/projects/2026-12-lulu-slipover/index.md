@@ -2,8 +2,8 @@
 title: "루루 슬립오버"
 summary: "컨티넨털 도전 끝에 아메리칸으로 쿨하게 복귀해서 뜨는 쁘띠니트 슬립오버!"
 status: "wip"
-progress: 55
-currentStep: "앞판 진동 늘리기 진행 중! (도안 6쪽 75%)"
+progress: 57
+currentStep: "앞단 고무단까지 진행! (도안 6/11쪽 완료)"
 craft: "대바늘"
 category: "의류"
 pattern: "루루 슬립오버"
@@ -12,7 +12,7 @@ patternUrl: "https://knit-to-wear.com/product/%EB%A3%A8%EB%A3%A8%EC%8A%AC%EB%A6%
 needle: "치아오구 스틸 4.0mm"
 gauge: "21코 × 30단"
 yarnRef: "kit-couture-highland-wool"
-yarnDetail: "Kit Couture Highland Wool — 스카이블루"
+yarnDetail: "Kit Couture Highland — 스카이블루 141번"
 yarnAmountBalls: 0
 difficulty: 3
 startedAt: 2026-12-12
@@ -78,6 +78,13 @@ workLog:
     text: "앞판 진동 늘리기 단계 진행 중! 6페이지가 단수가 많아서 아직 6페이지 75%쯤 왔다... 그래도 오늘 약 5시간 58분 열뜨 완료 🧶"
     image: "./day10-1222.png"
     imageAlt: "2026년 12월 22일 일간 뜨개 결산 (약 5시간 58분)"
+  - date: "12.23"
+    label: "11일 차"
+    progress: 57
+    text: "드디어 도안 6쪽 끝!! 오늘은 앞단 고무단까지 왔다! 7시간 49분 동안 44단 열뜨 완료 🔥🧶"
+    milestone: true
+    image: "./day11-1223.png"
+    imageAlt: "2026년 12월 23일 일간 뜨개 결산 · 44단 · 7시간 49분"
 featured: true
 ---
 

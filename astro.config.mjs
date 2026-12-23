@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import { unified } from '@astrojs/markdown-remark';
 import tailwindcss from '@tailwindcss/vite';
 import remarkCjkFriendly from 'remark-cjk-friendly';
 
@@ -10,11 +11,10 @@ export default defineConfig({
   base: '/',
   output: 'static',
   vite: {
-    plugins: [/** @type {any} */ (tailwindcss())],
+    plugins: [tailwindcss()],
   },
   markdown: {
-    smartypants: false,
-    remarkPlugins: [remarkCjkFriendly],
+    processor: unified({ smartypants: false, remarkPlugins: [remarkCjkFriendly] }),
     shikiConfig: {
       theme: 'github-light',
     },

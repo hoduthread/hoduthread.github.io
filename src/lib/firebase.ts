@@ -1,9 +1,15 @@
+import { getKstDateKey } from '../utils/knitting';
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check';
 import { initializeApp, getApps } from 'firebase/app';
 import {
   addDoc,
   collection,
   doc,
   getDoc,
+  runTransaction,
+  startAfter,
+  writeBatch,
+  type QueryDocumentSnapshot,
   getDocs,
   getFirestore,
   increment,
@@ -11,9 +17,7 @@ import {
   orderBy,
   query,
   serverTimestamp,
-  setDoc,
   Timestamp,
-  updateDoc,
   where,
   type Firestore,
 } from 'firebase/firestore/lite';
@@ -29,117 +33,98 @@ const firebaseConfig = {
   measurementId: 'G-RLRNZW8V5R',
 };
 
+// 개발 서버와 로컬 미리보기에서는 운영 데이터에 접근하지 않는다.
+export const isLive = import.meta.env.PROD && location.origin === 'https://hoduthread.github.io';
+
 let dbInstance: Firestore | null = null;
 
 function getDb(): Firestore {
+  if (!isLive) throw new Error('운영 사이트에서만 사용할 수 있습니다.');
   if (!dbInstance) {
     const app = getApps().length > 0 ? getApps()[0] : initializeApp(firebaseConfig);
+    const siteKey = import.meta.env.PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY;
+    if (siteKey) {
+      initializeAppCheck(app, {
+        provider: new ReCaptchaEnterpriseProvider(siteKey),
+        isTokenAutoRefreshEnabled: true,
+      });
+    }
     dbInstance = getFirestore(app);
   }
   return dbInstance;
 }
 
-function getKstDateKey(): string {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Seoul',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(new Date());
-
-  const year = parts.find((p) => p.type === 'year')?.value ?? '2026';
-  const month = parts.find((p) => p.type === 'month')?.value ?? '01';
-  const day = parts.find((p) => p.type === 'day')?.value ?? '01';
-  return `${year}-${month}-${day}`;
-}
-
-async function incrementSiteStat(db: Firestore, docId: string): Promise<void> {
-  const ref = doc(db, 'site_stats', docId);
+function shouldCount(key: string) {
   try {
-    await updateDoc(ref, { count: increment(1) });
+    return !sessionStorage.getItem(key);
   } catch {
-    try {
-      await setDoc(ref, { count: 1 });
-    } catch {
-      // 동시 생성 경합 시 한 번 더 증가 시도
-      await updateDoc(ref, { count: increment(1) });
-    }
+    return false;
   }
 }
 
-export async function trackAndGetSiteVisits(): Promise<{ today: number; total: number }> {
+function markCounted(key: string) {
+  try {
+    sessionStorage.setItem(key, '1');
+  } catch {
+    // 저장소를 사용할 수 없는 환경에서도 조회 결과는 표시한다.
+  }
+}
+
+export async function trackAndGetSiteVisits() {
   const db = getDb();
-  const todayKey = getKstDateKey();
-  const dailyDocId = `daily_${todayKey}`;
-  const sessionKey = `hoduthread_visit_${todayKey}`;
+  const today = getKstDateKey();
+  const key = `hoduthread_visit_${today}`;
+  const totalRef = doc(db, 'site_stats', 'total');
+  const dailyRef = doc(db, 'site_stats', `daily_${today}`);
 
-  let shouldIncrement = false;
-  try {
-    if (!sessionStorage.getItem(sessionKey)) {
-      sessionStorage.setItem(sessionKey, '1');
-      shouldIncrement = true;
+  if (shouldCount(key)) {
+    // 둘 중 하나만 증가하는 경우를 막고 성공한 경우에만 세션에 기록한다.
+    const batch = writeBatch(db);
+    batch.set(totalRef, { count: increment(1) }, { merge: true });
+    batch.set(dailyRef, { count: increment(1) }, { merge: true });
+    try {
+      await batch.commit();
+      markCounted(key);
+    } catch {
+      // 쓰기 실패 시 기존 값을 읽고 다음 방문에 다시 시도한다.
     }
-  } catch {
-    // sessionStorage 차단 환경에서는 읽기만 수행
   }
 
-  if (shouldIncrement) {
-    await Promise.allSettled([
-      incrementSiteStat(db, 'total'),
-      incrementSiteStat(db, dailyDocId),
-    ]);
-  }
-
-  const [totalSnap, dailySnap] = await Promise.all([
-    getDoc(doc(db, 'site_stats', 'total')),
-    getDoc(doc(db, 'site_stats', dailyDocId)),
-  ]);
-
+  const [totalSnap, dailySnap] = await Promise.all([getDoc(totalRef), getDoc(dailyRef)]);
   return {
     total: Number(totalSnap.data()?.count ?? 0),
     today: Number(dailySnap.data()?.count ?? 0),
   };
 }
 
-async function incrementPostField(
-  db: Firestore,
-  postId: string,
-  field: 'views' | 'likes'
-): Promise<void> {
+// 커밋이 끝난 후 다시 읽지 않아도 응원 성공 여부와 새 수치를 알 수 있다.
+function incrementPostField(postId: string, field: 'views' | 'likes') {
+  const db = getDb();
   const ref = doc(db, 'post_stats', postId);
-  try {
-    await updateDoc(ref, { [field]: increment(1) });
-  } catch {
-    const initial = field === 'views' ? { views: 1, likes: 0 } : { views: 0, likes: 1 };
-    try {
-      await setDoc(ref, initial);
-    } catch {
-      await updateDoc(ref, { [field]: increment(1) });
-    }
-  }
+  return runTransaction(db, async (transaction) => {
+    const snap = await transaction.get(ref);
+    const values = {
+      views: Number(snap.data()?.views ?? 0),
+      likes: Number(snap.data()?.likes ?? 0),
+    };
+    values[field]++;
+    transaction.set(ref, values);
+    return values;
+  });
 }
 
-export async function trackAndGetPostStats(
-  postId: string
-): Promise<{ views: number; likes: number }> {
-  const db = getDb();
-  const sessionKey = `hoduthread_viewed_${postId}`;
-
-  let shouldIncrement = false;
-  try {
-    if (!sessionStorage.getItem(sessionKey)) {
-      sessionStorage.setItem(sessionKey, '1');
-      shouldIncrement = true;
+export async function trackAndGetPostStats(postId: string) {
+  const key = `hoduthread_viewed_${postId}`;
+  if (shouldCount(key)) {
+    try {
+      const stats = await incrementPostField(postId, 'views');
+      markCounted(key);
+      return stats;
+    } catch {
+      // 다음 방문에서 다시 시도한다.
     }
-  } catch {
-    // ignore
   }
-
-  if (shouldIncrement) {
-    await incrementPostField(db, postId, 'views').catch(() => {});
-  }
-
-  const snap = await getDoc(doc(db, 'post_stats', postId));
+  const snap = await getDoc(doc(getDb(), 'post_stats', postId));
   return {
     views: Number(snap.data()?.views ?? 0),
     likes: Number(snap.data()?.likes ?? 0),
@@ -155,15 +140,13 @@ export function hasLikedPost(postId: string): boolean {
 }
 
 export async function likePost(postId: string): Promise<number> {
-  const db = getDb();
-  await incrementPostField(db, postId, 'likes');
+  const { likes } = await incrementPostField(postId, 'likes');
   try {
     localStorage.setItem(`hoduthread_liked_${postId}`, '1');
   } catch {
     // ignore
   }
-  const snap = await getDoc(doc(db, 'post_stats', postId));
-  return Number(snap.data()?.likes ?? 1);
+  return likes;
 }
 
 export interface CommentItem {
@@ -174,48 +157,53 @@ export interface CommentItem {
   createdAt: Date;
 }
 
-export async function fetchComments(postId: string): Promise<CommentItem[]> {
-  const db = getDb();
-  // 단일 필드 인덱스만 사용하도록 where만 조회 후 클라이언트 정렬
-  const q = query(collection(db, 'comments'), where('postId', '==', postId));
-  const snap = await getDocs(q);
+const PAGE_SIZE = 20;
 
-  const items: CommentItem[] = snap.docs.map((d) => {
-    const data = d.data();
-    const ts = data.createdAt instanceof Timestamp ? data.createdAt.toDate() : new Date();
-    return {
-      id: d.id,
-      postId: String(data.postId ?? postId),
-      author: String(data.author ?? '익명'),
-      content: String(data.content ?? ''),
-      createdAt: ts,
-    };
+export interface CommentCursor {
+  last: QueryDocumentSnapshot;
+  byDate: boolean;
+}
+
+function toComment(snapshot: QueryDocumentSnapshot): CommentItem {
+  const data = snapshot.data();
+  return {
+    id: snapshot.id,
+    postId: String(data.postId ?? ''),
+    author: String(data.author ?? '익명'),
+    content: String(data.content ?? ''),
+    createdAt: data.createdAt instanceof Timestamp ? data.createdAt.toDate() : new Date(),
+  };
+}
+
+export async function fetchComments(postId: string, cursor?: CommentCursor) {
+  const comments = collection(getDb(), 'comments');
+  const readPage = (byDate: boolean) => getDocs(query(
+    comments,
+    where('postId', '==', postId),
+    ...(byDate ? [orderBy('createdAt', 'desc')] : []),
+    ...(cursor ? [startAfter(cursor.last)] : []),
+    limit(PAGE_SIZE + 1)
+  ));
+
+  let byDate = cursor?.byDate ?? true;
+  const snap = await readPage(byDate).catch((error) => {
+    // 기존 사이트에서 복합 인덱스가 준비될 때까지 단일 필드로 페이지를 읽는다.
+    if (cursor || error.code !== 'failed-precondition') throw error;
+    byDate = false;
+    return readPage(false);
   });
-
-  return items.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+  const page = snap.docs.slice(0, PAGE_SIZE);
+  return {
+    items: page.map(toComment),
+    next: snap.size > PAGE_SIZE ? { last: page[page.length - 1], byDate } : undefined,
+  };
 }
 
 export async function fetchRecentComments(maxCount = 5): Promise<CommentItem[]> {
-  const db = getDb();
-  // 단일 필드(createdAt) 자동 인덱스 사용
-  const q = query(
-    collection(db, 'comments'),
-    orderBy('createdAt', 'desc'),
-    limit(maxCount)
-  );
-  const snap = await getDocs(q);
-
-  return snap.docs.map((d) => {
-    const data = d.data();
-    const ts = data.createdAt instanceof Timestamp ? data.createdAt.toDate() : new Date();
-    return {
-      id: d.id,
-      postId: String(data.postId ?? ''),
-      author: String(data.author ?? '익명'),
-      content: String(data.content ?? ''),
-      createdAt: ts,
-    };
-  });
+  const snap = await getDocs(query(
+    collection(getDb(), 'comments'), orderBy('createdAt', 'desc'), limit(maxCount)
+  ));
+  return snap.docs.map(toComment);
 }
 
 const COOLDOWN_MS = 15_000;
