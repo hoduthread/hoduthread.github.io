@@ -152,16 +152,20 @@ function renderDots(score: number, max = 5) {
                 </div>
               </div>
 
-              <span
-                class:list={[
-                  'rounded-full border px-3 py-1 text-xs font-medium',
-                  yarn.data.repurchase
-                    ? 'border-sage/30 bg-sage-soft text-sage'
-                    : 'border-slate-yarn/25 bg-slate-soft text-slate-yarn',
-                ]}
-              >
-                {yarn.data.repurchase ? '재구매 의사 있음' : '재구매 보류'}
-              </span>
+              {
+                typeof yarn.data.repurchase === 'boolean' && (
+                  <span
+                    class:list={[
+                      'rounded-full border px-3 py-1 text-xs font-medium',
+                      yarn.data.repurchase
+                        ? 'border-sage/30 bg-sage-soft text-sage'
+                        : 'border-slate-yarn/25 bg-slate-soft text-slate-yarn',
+                    ]}
+                  >
+                    {yarn.data.repurchase ? '재구매 의사 있음' : '재구매 보류'}
+                  </span>
+                )
+              }
             </div>
 
             <p class="mt-3 text-sm text-ink-muted">{yarn.data.summary}</p>

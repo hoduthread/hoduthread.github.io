@@ -56,7 +56,7 @@ const yarns = defineCollection({
     recommendedNeedle: z.string().optional(),
     softness: z.number().int().min(1).max(5).optional(),
     pilling: z.number().int().min(1).max(5).optional(),
-    repurchase: z.boolean().default(true),
+    repurchase: z.boolean().optional(),
     colorways: z.array(z.string()).default([]),
     swatchColor: z.string().default('#D9CBB8'),
     summary: z.string(),
