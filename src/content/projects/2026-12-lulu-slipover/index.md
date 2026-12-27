@@ -2,8 +2,8 @@
 title: "루루 슬립오버"
 summary: "컨티넨털 도전 끝에 아메리칸으로 쿨하게 복귀해서 뜨는 쁘띠니트 슬립오버!"
 status: "wip"
-progress: 57
-currentStep: "앞단 고무단까지 진행! (도안 6/11쪽 완료)"
+progress: 75
+currentStep: "뒷판 양쪽 옆섶 완료! 앞판 첫 번째 옆섶 뜨는 중"
 craft: "대바늘"
 category: "의류"
 pattern: "루루 슬립오버"
@@ -85,6 +85,10 @@ workLog:
     milestone: true
     image: "./day11-1223.png"
     imageAlt: "2026년 12월 23일 일간 뜨개 결산 · 44단 · 7시간 49분"
+  - date: "12.27"
+    label: "옆섶 뜨기"
+    progress: 75
+    text: "뒷판 양쪽 옆섶 끝!! 옆섶 네 개 중 두 개 완성 🧶 지금은 앞판 첫 번째 옆섶을 밑단에서 암홀 쪽으로 뜨는 중! 아래에서 올라가니까 두 번째 단춧구멍을 먼저 만나게 된다 ㅋㅋ 넷플릭스 보면서 겹단 뜨다가 한두 단 푸르시오도 했다… 앞판 옆섶 마저 뜨고 목 고무단이랑 단추 달기도 남았다!"
 featured: true
 ---
 
