@@ -75,6 +75,42 @@
     "note": "손끝에서 탄생하는 스웨터&카디건 12"
   },
   {
+    "type": "책",
+    "craft": "혼합",
+    "title": "다루마 패턴북 8",
+    "author": "DARUMA · 요코타",
+    "url": "https://www.daruma-ito.co.jp/products/01-873A-0008.php",
+    "status": "소장 중",
+    "note": "오픈워크 풀오버 수록"
+  },
+  {
+    "type": "책",
+    "craft": "혼합",
+    "title": "다루마 패턴 아카이브 1 F/W",
+    "author": "DARUMA · 요코타",
+    "url": "https://daruma-ito.co.jp/products/01-873G-FW01.php",
+    "status": "소장 중",
+    "note": "볼륨 슬리브 풀오버 수록"
+  },
+  {
+    "type": "책",
+    "craft": "대바늘",
+    "title": "Metaphysics – DARUMA Collection 2024",
+    "author": "amirisu × DARUMA",
+    "url": "https://shop.amirisu.com/en/products/metaphysics-daruma-collection-2024",
+    "status": "소장 중",
+    "note": "Epi 수록"
+  },
+  {
+    "type": "책",
+    "craft": "혼합",
+    "title": "털실타래 작품집 F/W",
+    "author": "한국어판 털실타래 편집부 · 한스미디어",
+    "url": "https://www.yes24.com/Product/Goods/205937643",
+    "status": "소장 중",
+    "note": "THE KNIT COLLECTION AUTUMN / WINTER"
+  },
+  {
     "type": "잡지",
     "craft": "혼합",
     "title": "털실타래 2025년 겨울호 (14호)",
@@ -125,5 +161,13 @@
     "url": "https://knit-to-wear.com/product/%EB%A3%A8%EB%A3%A8%EC%8A%AC%EB%A6%BD%EC%98%A4%EB%B2%84-lulu-slipover",
     "status": "뜨는 중",
     "projectRef": "2026-12-lulu-slipover"
+  },
+  {
+    "type": "단독 도안",
+    "craft": "대바늘",
+    "title": "프레첼 스웨터 (우먼)",
+    "author": "Hello Knitters",
+    "url": "https://www.doanity.com/products/cmmxmcnj8004cjv04m23qa86b",
+    "status": "소장 중"
   }
 ]
