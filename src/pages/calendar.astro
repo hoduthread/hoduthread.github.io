@@ -49,8 +49,9 @@ for (const project of projects) {
   const url = `/projects/${slug}`;
   const loggedDates = new Set<string>();
 
+  const baseDate = project.data.status === 'planned' ? project.data.plannedAt : project.data.startedAt;
   const logs = project.data.workLog.map(({ date, progress }) => ({
-    date: resolveWorkLogDate(date, project.data.startedAt),
+    date: resolveWorkLogDate(date, baseDate),
     progress,
   }));
   const completion = completionLogIndex(project.data.status, project.data.finishedAt, logs);
@@ -74,6 +75,7 @@ for (const project of projects) {
     });
   }
 
+  if (project.data.status === 'planned') continue;
   const startIso = toIsoDateKey(project.data.startedAt);
   if (!loggedDates.has(startIso)) {
     events.push({

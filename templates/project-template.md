@@ -2,7 +2,7 @@
 # 새 작품 로그 작성 시 이 파일을 src/content/projects/YYYY-MM-작품슬러그/index.md 로 복사해 사용하세요.
 title: "작품 제목을 입력하세요"
 summary: "한두 문장으로 작품 소개와 핵심 포인트를 적습니다."
-status: "wip" # wip | completed | frogged | paused
+status: "wip" # planned | wip | completed | frogged | paused
 progress: 20 # 0 ~ 100
 currentStep: "예: 고무단 완료, 몸통 시작"
 craft: "대바늘" # 대바늘 | 코바늘 | 혼합
@@ -18,7 +18,7 @@ yarnRef: "" # src/content/yarns/<slug>.md 와 연결할 파일명 (선택)
 yarnDetail: "예: 드롭스 네팔 오트밀 2볼"
 yarnAmountBalls: 2
 difficulty: 2 # 1 ~ 5
-startedAt: 2026-12-09
+startedAt: 2026-12-09 # planned일 때는 startedAt 대신 plannedAt에 계획을 기록한 날짜를 적습니다.
 # finishedAt: 2026-12-20 # 최종 완성일. 캘린더는 completed인 작품에서 이 날짜를 우선합니다.
 skills: [] # 예: ["독일식 경사뜨기", "꽈배기 뜨기", "세탁 블로킹"]
 workLog:

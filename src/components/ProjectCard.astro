@@ -57,7 +57,7 @@ const statusMeta = STATUS_META[data.status];
     <!-- Body -->
     <div class="flex flex-1 flex-col p-5">
       <div class="text-xs text-ink-subtle tabular-nums">
-        {formatPeriod(data.startedAt, data.finishedAt)}
+        {data.status === 'planned' ? data.currentStep ?? '준비 중' : formatPeriod(data.startedAt, data.finishedAt)}
       </div>
 
       <h3 class="mt-1.5 text-lg font-semibold text-ink transition-colors group-hover:text-terracotta">

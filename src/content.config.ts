@@ -4,11 +4,11 @@ import { glob } from 'astro/loaders';
 
 const projects = defineCollection({
   loader: glob({ pattern: '**/[^_]*.{md,mdx}', base: './src/content/projects' }),
-  schema: ({ image }) =>
-    z.object({
+  schema: ({ image }) => {
+    const base = z.object({
       title: z.string(),
       summary: z.string(),
-      status: z.enum(['wip', 'completed', 'frogged', 'paused']),
+      legacyDiarySlug: z.string().optional(),
       progress: z.number().min(0).max(100).default(0),
       currentStep: z.string().optional(),
       craft: z.enum(['대바늘', '코바늘', '혼합']),
@@ -23,8 +23,7 @@ const projects = defineCollection({
       yarnRef: z.string().optional(),
       yarnDetail: z.string(),
       yarnAmountBalls: z.number().min(0).default(0),
-      difficulty: z.number().int().min(1).max(5).default(2),
-      startedAt: z.coerce.date(),
+      difficulty: z.number().int().min(1).max(5).optional(),
       finishedAt: z.coerce.date().optional(),
       skills: z.array(z.string()).default([]),
       workLog: z
@@ -43,7 +42,18 @@ const projects = defineCollection({
       cover: image().optional(),
       coverAlt: z.string().optional(),
       featured: z.boolean().default(false),
-    }),
+    });
+    return z.discriminatedUnion('status', [
+      base.extend({
+        status: z.literal('planned'),
+        plannedAt: z.coerce.date(),
+      }),
+      base.extend({
+        status: z.enum(['wip', 'completed', 'frogged', 'paused']),
+        startedAt: z.coerce.date(),
+      }),
+    ]);
+  },
 });
 
 const yarns = defineCollection({

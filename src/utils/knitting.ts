@@ -4,6 +4,12 @@ export type ProjectEntry = CollectionEntry<'projects'>;
 export type YarnEntry = CollectionEntry<'yarns'>;
 
 export const STATUS_META = {
+  planned: {
+    label: '뜨기 예정',
+    shortLabel: '예정',
+    badgeClass: 'bg-terracotta-soft text-terracotta border-terracotta/25',
+    barClass: 'bg-terracotta',
+  },
   wip: {
     label: '진행 중',
     shortLabel: 'WIP',
@@ -32,6 +38,17 @@ export const STATUS_META = {
 
 export function normalizeSlug(id: string): string {
   return id.replace(/\/index$/, '').replace(/\.(md|mdx)$/, '');
+}
+
+// 일기에서 작품으로 옮겨도 기존 댓글·조회·응원 기록을 그대로 사용한다.
+export function projectPostId(project: ProjectEntry): string {
+  return project.data.legacyDiarySlug
+    ? `diary__${project.data.legacyDiarySlug}`
+    : `projects__${normalizeSlug(project.id)}`;
+}
+
+export function projectDate(data: ProjectEntry['data']): Date {
+  return data.status === 'planned' ? data.plannedAt : data.finishedAt ?? data.startedAt;
 }
 
 export function formatDate(date: Date): string {
@@ -107,8 +124,8 @@ export function renderStars(level: number, max = 5): string {
 
 export function sortProjects(projects: ProjectEntry[]): ProjectEntry[] {
   return [...projects].sort((a, b) => {
-    const aTime = (a.data.finishedAt ?? a.data.startedAt).getTime();
-    const bTime = (b.data.finishedAt ?? b.data.startedAt).getTime();
+    const aTime = projectDate(a.data).getTime();
+    const bTime = projectDate(b.data).getTime();
     return bTime - aTime;
   });
 }

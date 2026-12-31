@@ -10,6 +10,9 @@ export default defineConfig({
   site: 'https://hoduthread.github.io',
   base: '/',
   output: 'static',
+  redirects: {
+    '/diary/2026-12-31-pretzel-sweater-swatch': '/projects/2026-12-pretzel-sweater/',
+  },
   vite: {
     plugins: [tailwindcss()],
   },

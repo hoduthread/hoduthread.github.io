@@ -50,6 +50,23 @@ test('콜리 베스트는 11일 뜨기 완료, 13일 최종 완성으로 구분�
   await expect(page.locator('#cal-grid button')).not.toHaveCount(0);
 });
 
+test('프레첼 스와치의 이전 주소와 댓글은 작품 로그로 이어진다', async ({ page }) => {
+  const diarySlug = '2026-12-31-pretzel-sweater-swatch';
+  const project = '/projects/2026-12-pretzel-sweater';
+  await page.goto(`/diary/${diarySlug}/`);
+  await page.waitForURL(`**${project}/`);
+  await expect(page.locator('[data-post-id]')).toHaveAttribute('data-post-id', `diary__${diarySlug}`);
+  await page.goto('/diary/');
+  await expect(page.locator(`a[href*="${diarySlug}"]`)).toHaveCount(0);
+  await page.goto('/calendar/');
+  const swatches = await page.locator('#knitting-calendar-app').evaluate(
+    (app, path) => JSON.parse(app.dataset.events).filter((e) => e.url === path && e.date === '2026-12-31'),
+    project
+  );
+  expect(swatches).toHaveLength(1);
+  expect(swatches[0]).toMatchObject({ kind: 'worklog', title: expect.stringContaining('스와치') });
+});
+
 test('정적 빌드 이후에도 홈과 소개의 D+가 한국 날짜를 따라간다', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-23T15:00:01Z'));
   for (const path of ['/', '/about/']) {

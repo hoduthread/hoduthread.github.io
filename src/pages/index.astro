@@ -10,6 +10,7 @@ import {
   computeGrowthStats,
   formatDate,
   normalizeSlug,
+  projectPostId,
   sortProjects,
 } from '../utils/knitting';
 
@@ -23,7 +24,7 @@ const recentDiary = allDiary.slice(0, 3);
 const postMap: Record<string, PostMeta> = {};
 for (const p of allProjects) {
   const slug = normalizeSlug(p.id);
-  postMap[`projects__${slug}`] = {
+  postMap[projectPostId(p)] = {
     title: p.data.title,
     url: `/projects/${slug}`,
     type: '작품 로그',

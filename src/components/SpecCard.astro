@@ -59,9 +59,9 @@ const statusMeta = STATUS_META[data.status];
     </div>
 
     <div>
-      <dt class="text-xs text-ink-subtle">작업 기간</dt>
+      <dt class="text-xs text-ink-subtle">{data.status === 'planned' ? '준비 단계' : '작업 기간'}</dt>
       <dd class="mt-0.5 font-medium text-ink tabular-nums">
-        {formatPeriod(data.startedAt, data.finishedAt)}
+        {data.status === 'planned' ? data.currentStep ?? '준비 중' : formatPeriod(data.startedAt, data.finishedAt)}
       </dd>
     </div>
 
@@ -139,14 +139,16 @@ const statusMeta = STATUS_META[data.status];
       }
     </div>
 
-    <div>
-      <dt class="text-xs text-ink-subtle">체감 난이도</dt>
-      <dd class="mt-0.5 font-medium text-terracotta tracking-wider" aria-label={`난이도 5점 만점에 ${data.difficulty}점`}>
-        {renderStars(data.difficulty)}
-        <span class="ml-1.5 text-xs font-normal text-ink-subtle tabular-nums">
-          ({data.difficulty}/5)
-        </span>
-      </dd>
-    </div>
+    {data.difficulty && (
+      <div>
+        <dt class="text-xs text-ink-subtle">체감 난이도</dt>
+        <dd class="mt-0.5 font-medium text-terracotta tracking-wider" aria-label={`난이도 5점 만점에 ${data.difficulty}점`}>
+          {renderStars(data.difficulty)}
+          <span class="ml-1.5 text-xs font-normal text-ink-subtle tabular-nums">
+            ({data.difficulty}/5)
+          </span>
+        </dd>
+      </div>
+    )}
   </dl>
 </aside>

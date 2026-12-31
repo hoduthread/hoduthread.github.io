@@ -5,7 +5,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import SpecCard from '../../components/SpecCard.astro';
 import WorkLogThread from '../../components/WorkLogThread.astro';
 import PostEngagement from '../../components/PostEngagement.astro';
-import { normalizeSlug, sortProjects } from '../../utils/knitting';
+import { normalizeSlug, projectPostId, sortProjects } from '../../utils/knitting';
 
 export async function getStaticPaths() {
   const projects = sortProjects(await getCollection('projects'));
@@ -26,7 +26,7 @@ export async function getStaticPaths() {
 const { project, prevProject, nextProject, linkedYarn } = Astro.props;
 const { Content } = await render(project);
 const { data } = project;
-const postId = `projects__${normalizeSlug(project.id)}`;
+const postId = projectPostId(project);
 ---
 
 <BaseLayout title={data.title} description={data.summary}>

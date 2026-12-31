@@ -9,6 +9,7 @@ const projects = sortProjects(await getCollection('projects'));
 const statusFilters = [
   { value: 'all', label: '전체' },
   { value: 'wip', label: STATUS_META.wip.label },
+  { value: 'planned', label: STATUS_META.planned.label },
   { value: 'completed', label: STATUS_META.completed.label },
   { value: 'frogged', label: STATUS_META.frogged.label },
   { value: 'paused', label: STATUS_META.paused.label },
@@ -22,7 +23,7 @@ const craftFilters = ['전체', '대바늘', '코바늘', '혼합'];
     <p class="text-xs font-semibold uppercase tracking-widest text-terracotta">Project Log</p>
     <h1 class="mt-1 font-editorial text-3xl font-bold text-ink">작품 로그</h1>
     <p class="mt-2 text-sm text-ink-muted">
-      완성작뿐만 아니라 지금 뜨고 있는 작품과 아쉬웠던 푸르시오 기록까지 모두 남깁니다.
+      다음에 뜰 작품부터 지금 뜨고 있는 작품, 완성작과 푸르시오 기록까지 모두 남깁니다.
     </p>
   </header>
 
