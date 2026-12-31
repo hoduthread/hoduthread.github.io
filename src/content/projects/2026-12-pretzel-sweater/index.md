@@ -14,7 +14,7 @@ yarnDetail: "솜솜뜨개 머랭 01 아이보리 1가닥 + 앵콜스 에어 10 �
 gauge: "세탁 후 18코 × 26단"
 gaugeBeforeWash: "19코 × 25단"
 gaugePattern: "17코 × 25단"
-skills: ["메리야스 뜨기", "캐스트온"]
+skills: ["메리야스 뜨기", "캐스트온", "독일식 경사뜨기"]
 workLog:
   - date: "2026.12.31"
     label: "스와치"
