@@ -3,7 +3,7 @@ title: "루루 슬립오버"
 summary: "컨티넨털 도전 끝에 아메리칸으로 쿨하게 복귀해서 뜨는 쁘띠니트 슬립오버!"
 status: "wip"
 progress: 90
-currentStep: "옆섶 네 개 모두 완료! 이제 목 고무단만 남았어요 🩵"
+currentStep: "목 고무단까지 다 뜨고 세탁물에 담가뒀어요! 마무리 중 🩵"
 craft: "대바늘"
 category: "의류"
 pattern: "루루 슬립오버"
@@ -106,6 +106,10 @@ workLog:
     label: "옆섶 완성"
     progress: 90
     text: "와!! 드디어 앞판 마지막 옆섶까지 다 떴다!! 앞뒤 옆섶 네 개 끝 ㅋㅋ 이제 뜰 건 목 고무단만 남았어!! 🩵"
+    milestone: true
+  - date: "12.31"
+    label: "20:43 · 목 고무단 끝"
+    text: "뜨기 -완-. 하.. 목 고무단 다 뜨고 세탁물에 담가놓고 왔어 !! 🩵 이제 돗바늘로 마무리하고 단추 달고 입어보기까지 해야 진짜 끝이다 ㅋㅋ"
     milestone: true
 featured: true
 ---
