@@ -59,12 +59,14 @@ test('프레첼 스와치의 이전 주소와 댓글은 작품 로그로 이어�
   await page.goto('/diary/');
   await expect(page.locator(`a[href*="${diarySlug}"]`)).toHaveCount(0);
   await page.goto('/calendar/');
-  const swatches = await page.locator('#knitting-calendar-app').evaluate(
+  const logs = await page.locator('#knitting-calendar-app').evaluate(
     (app, path) => JSON.parse(app.dataset.events).filter((e) => e.url === path && e.date === '2026-12-31'),
     project
   );
-  expect(swatches).toHaveLength(1);
-  expect(swatches[0]).toMatchObject({ kind: 'worklog', title: expect.stringContaining('스와치') });
+  expect(logs).toMatchObject([
+    { kind: 'worklog', title: expect.stringContaining('스와치') },
+    { kind: 'worklog', title: expect.stringContaining('캐스트온'), detail: expect.stringContaining('4단') },
+  ]);
 });
 
 test('정적 빌드 이후에도 홈과 소개의 D+가 한국 날짜를 따라간다', async ({ page }) => {

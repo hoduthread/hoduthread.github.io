@@ -36,14 +36,16 @@ const statusMeta = STATUS_META[data.status];
           <span class="font-medium text-ink">
             현재 단계: {data.currentStep ?? '열심히 뜨는 중'}
           </span>
-          <span class="font-semibold text-ochre tabular-nums">{data.progress}%</span>
+          {data.progress != null && <span class="font-semibold text-ochre tabular-nums">{data.progress}%</span>}
         </div>
-        <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-paper ring-1 ring-stitch/60">
-          <div
-            class:list={['h-full rounded-full', statusMeta.barClass]}
-            style={`width: ${data.progress}%`}
-          />
-        </div>
+        {data.progress != null && (
+          <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-paper ring-1 ring-stitch/60">
+            <div
+              class:list={['h-full rounded-full', statusMeta.barClass]}
+              style={`width: ${data.progress}%`}
+            />
+          </div>
+        )}
       </div>
     )
   }

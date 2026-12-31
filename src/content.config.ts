@@ -9,7 +9,7 @@ const projects = defineCollection({
       title: z.string(),
       summary: z.string(),
       legacyDiarySlug: z.string().optional(),
-      progress: z.number().min(0).max(100).default(0),
+      progress: z.number().min(0).max(100).optional(),
       currentStep: z.string().optional(),
       craft: z.enum(['대바늘', '코바늘', '혼합']),
       category: z.enum(['의류', '소품', '가방', '인형', '기타']),

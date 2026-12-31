@@ -73,14 +73,16 @@ const statusMeta = STATUS_META[data.status];
           <div class="mt-4">
             <div class="flex items-center justify-between text-xs text-ink-muted">
               <span class="truncate pr-2">{data.currentStep ?? '작업 진행 중'}</span>
-              <span class="font-semibold text-ochre tabular-nums">{data.progress}%</span>
+              {data.progress != null && <span class="font-semibold text-ochre tabular-nums">{data.progress}%</span>}
             </div>
-            <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-oat">
-              <div
-                class:list={['h-full rounded-full transition-all', statusMeta.barClass]}
-                style={`width: ${data.progress}%`}
-              />
-            </div>
+            {data.progress != null && (
+              <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-oat">
+                <div
+                  class:list={['h-full rounded-full transition-all', statusMeta.barClass]}
+                  style={`width: ${data.progress}%`}
+                />
+              </div>
+            )}
           </div>
         )
       }
