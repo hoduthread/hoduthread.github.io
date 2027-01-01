@@ -1,9 +1,9 @@
 ---
 title: "루루 슬립오버"
-summary: "컨티넨털 도전 끝에 아메리칸으로 쿨하게 복귀해서 뜨는 쁘띠니트 슬립오버!"
-status: "wip"
-progress: 95
-currentStep: "목 고무단까지 다 뜨고 세탁물에 담가뒀어요! 마무리 중 🩵"
+summary: "새해 첫 F.O. 🩵 하늘색 루루는 옆단추가 킥이라 완성 사진도 옆모습으로 ㅋㅋ"
+status: "completed"
+progress: 100
+currentStep: "실 정리하고 단추 달고 입어보기까지 완료! 🩵"
 craft: "대바늘"
 category: "의류"
 pattern: "루루 슬립오버"
@@ -16,11 +16,14 @@ yarnDetail: "Kit Couture Highland — 스카이블루 141번"
 yarnAmountBalls: 0
 difficulty: 3
 startedAt: 2026-12-12
+finishedAt: 2027-01-01
 skills:
   - "캐스트온"
   - "아메리칸 뜨기"
   - "메리야스 뜨기"
   - "진동 코늘림"
+  - "이탈리아식 코잡기"
+  - "겹단 뜨기"
 workLog:
   - date: "12.12"
     label: "1일 차"
@@ -112,10 +115,20 @@ workLog:
     progress: 95
     text: "뜨기 -완-. 하.. 목 고무단 다 뜨고 세탁물에 담가놓고 왔어 !! 🩵 이제 돗바늘로 마무리하고 단추 달고 입어보기까지 해야 진짜 끝이다 ㅋㅋ"
     milestone: true
+  - date: "2027-01-01"
+    label: "F.O. · 최종 완성"
+    progress: 100
+    text: "루루 다 말랐다!!!! 돗바늘로 실 정리하고 단추 달고 드디어 입어봤다. 걱정했던 옆섶이 하나도 안 울고 딱 좋아 ㅋㅋㅋㅋ 🩵"
+    milestone: true
+    image: "./lulu-fo.png"
+    imageAlt: "루루 슬립오버의 옆트임과 갈색 단추 두 개"
+cover: "./lulu-fo.png"
+coverAlt: "하늘색 루루 슬립오버 옆섶에 나란히 달린 갈색 단추 두 개"
 featured: true
 ---
 
-## 시작 메모
+## 완성 메모
 
-컨티넨털과 노르웨이지안을 연습한 뒤 **컨티넨털로 정착**하고 바로 시작한 두 번째 의류 작품!
-차근차근 뜨면서 작업 스레드를 채워갈 예정이다.
+두 번째 의류 작품! 컨티넨털로 정착했다며 코를 잡았는데 두 번 푸르시오 하고 아메리칸으로 쿨하게 복귀했다 ㅋㅋ
+
+겹단 네 개 뜰 때는 손가락이 다 아팠는데, 단추까지 달고 보니 **옆모습이 제일 마음에 든다.** 🩵
